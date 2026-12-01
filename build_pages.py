@@ -823,6 +823,15 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
       .reader-controls .btn{padding:4px 8px;height:30px;font-size:.82rem}
       .toast-container{left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:none}
     }
+  
+    .v53-reader-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0 12px;margin-bottom:10px;border-bottom:1px solid var(--border);font-size:13px}
+    .v53-btn{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:4px 10px;cursor:pointer;font-size:13px;font-weight:600}
+    .v53-btn:hover,.v53-btn.active{border-color:var(--accent);color:var(--accent)}
+    .v53-meta{margin-left:auto;opacity:0.75;font-size:12px}
+    mark.v53-hl{background:rgba(250,204,21,0.35);color:inherit;padding:0 3px;border-radius:3px}
+    #v53-hl-fab{position:fixed;bottom:16px;right:18px;z-index:900;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:50%;width:40px;height:40px;font-size:17px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.25);display:flex;align-items:center;justify-content:center}
+    #v53-hl-fab:hover{border-color:var(--accent)}
+
   </style>
 </head>
 <body>
@@ -1232,7 +1241,7 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
 
         if(parsedOff){
           offlineMap = parsedOff;
-          try { localStorage.setItem('offline_articles_48h_v52', JSON.stringify(offlineMap)); } catch(e){}
+          try { localStorage.setItem('offline_articles_48h_v53', JSON.stringify(offlineMap)); } catch(e){}
           const cnt = Object.keys(offlineMap).length;
           if(el){ el.innerHTML = `📥 ${cnt} Offline`; el.style.color = 'var(--accent)'; }
 
@@ -1243,7 +1252,7 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
 
           if('caches' in window){
             const imgUrls = liveArticles.map(a => a.image).filter(Boolean).slice(0, 120);
-            caches.open('news-hub-v52').then(async cache => {
+            caches.open('news-hub-v53').then(async cache => {
               for(const u of imgUrls){
                 try {
                   const match = await cache.match(u, {ignoreSearch: true});
@@ -2342,12 +2351,167 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
     });
 
     document.addEventListener('DOMContentLoaded', init);
-  </script>
+  
+  /* === News-Hub v53 Enhancements === */
+  (function(){
+    const CUR_V = 'v53';
+
+    // A) localStorage-Müllabfuhr für veraltete Versions-Keys
+    try {
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const k = localStorage.key(i);
+        if (k && /^(offline_articles_48h_v53|cached_articles_48h_v53|cached_articles_ts_v53)_v\d+$/.test(k) && !k.endsWith('_' + CUR_V)) {
+          localStorage.removeItem(k);
+        }
+      }
+    } catch(e){}
+
+    // B) Selbstheilung falls App nach 9s noch auf "Meldungen laden" hängt
+    setTimeout(() => {
+      const t = document.getElementById('current-title');
+      const cards = document.querySelectorAll('.feed-card');
+      if (t && /Meldungen laden/i.test(t.textContent || '') && cards.length === 0 && !sessionStorage.getItem('v53_healed')) {
+        sessionStorage.setItem('v53_healed', '1');
+        try {
+          Object.keys(localStorage).forEach(k => { if (/offline_articles|cached_articles/.test(k)) localStorage.removeItem(k); });
+        } catch(e){}
+        location.reload();
+      }
+    }, 9000);
+
+    // C) Reader-Toolbar: Schriftgröße (A-/A+), Vorlesen (TTS) & Lesezeit
+    let fontSize = parseInt(localStorage.getItem('v53_reader_fs') || '16', 10);
+    let ttsSpeaking = false;
+
+    function stopTTS(){
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      ttsSpeaking = false;
+      const b = document.getElementById('v53-tts-btn');
+      if (b) { b.textContent = '🔊 Vorlesen'; b.classList.remove('active'); }
+    }
+
+    function enhanceReader(){
+      const body = document.getElementById('reader-body') || document.querySelector('.reader-body, .reader-content');
+      if (!body) return;
+      body.style.fontSize = fontSize + 'px';
+      if (document.getElementById('v53-reader-bar')) {
+        const words = (body.innerText || '').trim().split(/\s+/).filter(Boolean).length;
+        const m = document.getElementById('v53-read-time');
+        if (m) m.textContent = `⏱ ${Math.max(1, Math.round(words / 200))} Min.`;
+        return;
+      }
+      const bar = document.createElement('div');
+      bar.id = 'v53-reader-bar';
+      bar.className = 'v53-reader-bar';
+      const words = (body.innerText || '').trim().split(/\s+/).filter(Boolean).length;
+      bar.innerHTML = `
+        <button class="v53-btn" id="v53-fs-dec" title="Kleiner">A-</button>
+        <button class="v53-btn" id="v53-fs-inc" title="Größer">A+</button>
+        <button class="v53-btn" id="v53-tts-btn" title="Artikel vorlesen">🔊 Vorlesen</button>
+        <span class="v53-meta" id="v53-read-time">⏱ ${Math.max(1, Math.round(words / 200))} Min.</span>
+      `;
+      body.parentNode.insertBefore(bar, body);
+
+      document.getElementById('v53-fs-dec').onclick = () => {
+        fontSize = Math.max(13, fontSize - 2);
+        localStorage.setItem('v53_reader_fs', fontSize);
+        body.style.fontSize = fontSize + 'px';
+      };
+      document.getElementById('v53-fs-inc').onclick = () => {
+        fontSize = Math.min(26, fontSize + 2);
+        localStorage.setItem('v53_reader_fs', fontSize);
+        body.style.fontSize = fontSize + 'px';
+      };
+      document.getElementById('v53-tts-btn').onclick = () => {
+        if (!('speechSynthesis' in window)) return;
+        if (ttsSpeaking) { stopTTS(); return; }
+        const text = (body.innerText || '').trim();
+        if (!text) return;
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'de-DE';
+        u.onend = u.onerror = () => stopTTS();
+        ttsSpeaking = true;
+        const b = document.getElementById('v53-tts-btn');
+        if (b) { b.textContent = '⏹ Stopp'; b.classList.add('active'); }
+        window.speechSynthesis.speak(u);
+      };
+    }
+
+    const modalObs = new MutationObserver(() => {
+      const modal = document.getElementById('reader-modal') || document.querySelector('.reader-modal');
+      if (modal && getComputedStyle(modal).display !== 'none' && modal.classList.contains('open') || (modal && modal.style.display === 'flex')) {
+        setTimeout(enhanceReader, 80);
+      } else {
+        stopTTS();
+      }
+    });
+    window.addEventListener('DOMContentLoaded', () => {
+      const modal = document.getElementById('reader-modal') || document.querySelector('.reader-modal');
+      if (modal) modalObs.observe(modal, {attributes: true, childList: true, subtree: true});
+    });
+
+    // D) Dauerhafte Lesezeichen (überleben das 48h-Fenster)
+    const PERM_BM_KEY = 'hub_perm_bookmarks_v1';
+    function syncPermanentBookmarks(){
+      try {
+        if (typeof globalArticles === 'undefined' || !Array.isArray(globalArticles)) return;
+        const bmIds = JSON.parse(localStorage.getItem('hub_bookmarks') || '[]');
+        const saved = JSON.parse(localStorage.getItem(PERM_BM_KEY) || '{}');
+        let changed = false;
+        globalArticles.forEach(a => {
+          if (bmIds.includes(a.id) || bmIds.includes(a.link)) {
+            if (!saved[a.link]) { saved[a.link] = a; changed = true; }
+          }
+        });
+        Object.keys(saved).forEach(link => {
+          const art = saved[link];
+          if (!bmIds.includes(art.id) && !bmIds.includes(link)) { delete saved[link]; changed = true; }
+          else if (!globalArticles.some(g => g.link === link)) { globalArticles.push(art); }
+        });
+        if (changed) localStorage.setItem(PERM_BM_KEY, JSON.stringify(saved));
+      } catch(e){}
+    }
+    setInterval(syncPermanentBookmarks, 4000);
+
+    // E) Schlagwort-Highlighting (🏷️ Button unten rechts)
+    function applyHighlights(){
+      const raw = (localStorage.getItem('hub_highlights') || '').trim();
+      const terms = raw.split(',').map(s => s.trim()).filter(s => s.length >= 2);
+      if (!terms.length) return;
+      const esc = terms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      const rx = new RegExp('(' + esc.join('|') + ')', 'gi');
+      document.querySelectorAll('.feed-card h3, .feed-card .card-title, .feed-card a.title').forEach(el => {
+        if (el.dataset.v53Hl === raw) return;
+        el.innerHTML = el.textContent.replace(rx, '<mark class="v53-hl">$1</mark>');
+        el.dataset.v53Hl = raw;
+      });
+    }
+    window.addEventListener('DOMContentLoaded', () => {
+      const fab = document.createElement('button');
+      fab.id = 'v53-hl-fab';
+      fab.title = 'Schlagwörter hervorheben';
+      fab.textContent = '🏷️';
+      fab.onclick = () => {
+        const cur = localStorage.getItem('hub_highlights') || '';
+        const res = prompt('Schlagwörter zum Hervorheben (kommagetrennt, z. B. Linux, KI, E-Auto):', cur);
+        if (res !== null) {
+          localStorage.setItem('hub_highlights', res.trim());
+          document.querySelectorAll('[data-v53-hl]').forEach(el => { el.textContent = el.textContent; delete el.dataset.v53Hl; });
+          applyHighlights();
+        }
+      };
+      document.body.appendChild(fab);
+      setInterval(applyHighlights, 1500);
+    });
+  })();
+
+</script>
 </body>
 </html>
 """
 
-SW_SCRIPT = """const CACHE_NAME = 'news-hub-v52';
+SW_SCRIPT = """const CACHE_NAME = 'news-hub-v53';
 const ASSETS = ['./manifest.json', 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap', 'https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))); self.clients.claim(); });
@@ -2369,7 +2533,11 @@ self.addEventListener('fetch', e => {
       return fetch(e.request).then(res => {
         if (e.request.destination === 'image' || (res && res.ok)) {
           const cl = res.clone();
-          caches.open(CACHE_NAME).then(c => c.put(e.request, cl)).catch(()=>{});
+          caches.open(CACHE_NAME).then(async c => {
+            await c.put(e.request, cl);
+            const keys = await c.keys();
+            if (keys.length > 150) { for (const k of keys.slice(0, keys.length - 150)) await c.delete(k); }
+          }).catch(()=>{});
         }
         return res;
       }).catch(() => new Response('', {status: 404}));
