@@ -823,14 +823,14 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
       .reader-controls .btn{padding:4px 8px;height:30px;font-size:.82rem}
       .toast-container{left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:none}
     }
-  
-    .v53-reader-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0 12px;margin-bottom:10px;border-bottom:1px solid var(--border);font-size:13px}
-    .v53-btn{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:4px 10px;cursor:pointer;font-size:13px;font-weight:600}
-    .v53-btn:hover,.v53-btn.active{border-color:var(--accent);color:var(--accent)}
-    .v53-meta{margin-left:auto;opacity:0.75;font-size:12px}
-    mark.v53-hl{background:rgba(250,204,21,0.35);color:inherit;padding:0 3px;border-radius:3px}
-    #v53-hl-fab{position:fixed;bottom:16px;right:18px;z-index:900;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:50%;width:40px;height:40px;font-size:17px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.25);display:flex;align-items:center;justify-content:center}
-    #v53-hl-fab:hover{border-color:var(--accent)}
+
+    .v54-reader-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0 12px;margin-bottom:10px;border-bottom:1px solid var(--border);font-size:13px}
+    .v54-btn{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:4px 10px;cursor:pointer;font-size:13px;font-weight:600}
+    .v54-btn:hover,.v54-btn.active{border-color:var(--accent);color:var(--accent)}
+    .v54-meta{margin-left:auto;opacity:0.75;font-size:12px}
+    mark.v54-hl{background:rgba(250,204,21,0.35);color:inherit;padding:0 3px;border-radius:3px}
+    #v54-hl-fab{position:fixed;bottom:16px;right:18px;z-index:900;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:50%;width:40px;height:40px;font-size:17px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.25);display:flex;align-items:center;justify-content:center}
+    #v54-hl-fab:hover{border-color:var(--accent)}
 
   </style>
 </head>
@@ -1241,7 +1241,7 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
 
         if(parsedOff){
           offlineMap = parsedOff;
-          try { localStorage.setItem('offline_articles_48h_v53', JSON.stringify(offlineMap)); } catch(e){}
+          try { localStorage.setItem('offline_articles_48h_v54', JSON.stringify(offlineMap)); } catch(e){}
           const cnt = Object.keys(offlineMap).length;
           if(el){ el.innerHTML = `📥 ${cnt} Offline`; el.style.color = 'var(--accent)'; }
 
@@ -1252,7 +1252,7 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
 
           if('caches' in window){
             const imgUrls = liveArticles.map(a => a.image).filter(Boolean).slice(0, 120);
-            caches.open('news-hub-v53').then(async cache => {
+            caches.open('news-hub-v54').then(async cache => {
               for(const u of imgUrls){
                 try {
                   const match = await cache.match(u, {ignoreSearch: true});
@@ -2351,16 +2351,21 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
     });
 
     document.addEventListener('DOMContentLoaded', init);
-  
-  /* === News-Hub v53 Enhancements === */
+
+  /* === News-Hub v54 Enhancements === */
   (function(){
-    const CUR_V = 'v53';
+    const CUR_V = 'v54';
+    const onReady = (fn) => {
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn, {once: true});
+      else fn();
+    };
 
     // A) localStorage-Müllabfuhr für veraltete Versions-Keys
     try {
+      const prefixes = ['offline_articles_48h_v54_v', 'cached_articles_48h_v54_v', 'cached_articles_ts_v54_v'];
       for (let i = localStorage.length - 1; i >= 0; i--) {
         const k = localStorage.key(i);
-        if (k && /^(offline_articles_48h_v53|cached_articles_48h_v53|cached_articles_ts_v53)_v\d+$/.test(k) && !k.endsWith('_' + CUR_V)) {
+        if (k && prefixes.some(p => k.startsWith(p)) && !k.endsWith('_' + CUR_V)) {
           localStorage.removeItem(k);
         }
       }
@@ -2370,139 +2375,275 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
     setTimeout(() => {
       const t = document.getElementById('current-title');
       const cards = document.querySelectorAll('.feed-card');
-      if (t && /Meldungen laden/i.test(t.textContent || '') && cards.length === 0 && !sessionStorage.getItem('v53_healed')) {
-        sessionStorage.setItem('v53_healed', '1');
+      const txt = (t && t.textContent ? t.textContent : '').toLowerCase();
+      if (txt.includes('meldungen laden') && cards.length === 0 && !sessionStorage.getItem('v54_healed')) {
+        sessionStorage.setItem('v54_healed', '1');
         try {
-          Object.keys(localStorage).forEach(k => { if (/offline_articles|cached_articles/.test(k)) localStorage.removeItem(k); });
+          Object.keys(localStorage).forEach(k => {
+            if (k.includes('offline_articles') || k.includes('cached_articles')) localStorage.removeItem(k);
+          });
         } catch(e){}
         location.reload();
       }
     }, 9000);
 
-    // C) Reader-Toolbar: Schriftgröße (A-/A+), Vorlesen (TTS) & Lesezeit
-    let fontSize = parseInt(localStorage.getItem('v53_reader_fs') || '16', 10);
-    let ttsSpeaking = false;
+    // C) Reader-Toolbar: Schriftgröße (A-/A+), satzweise TTS & Lesezeit
+    let fontSize = parseInt(localStorage.getItem('v54_reader_fs') || localStorage.getItem('v53_reader_fs') || '16', 10);
+    let ttsActive = false;
+    let ttsQueue = [];
+    let ttsIdx = 0;
+    let lastArticleSig = '';
 
     function stopTTS(){
+      ttsActive = false;
+      ttsQueue = [];
+      ttsIdx = 0;
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      ttsSpeaking = false;
-      const b = document.getElementById('v53-tts-btn');
+      const b = document.getElementById('v54-tts-btn');
       if (b) { b.textContent = '🔊 Vorlesen'; b.classList.remove('active'); }
+    }
+
+    function chunkText(text){
+      const paras = text.split(/[\r\n]+/).map(s => s.trim()).filter(Boolean);
+      const chunks = [];
+      paras.forEach(p => {
+        if (p.length <= 200) { chunks.push(p); return; }
+        let rest = p;
+        while (rest.length > 200) {
+          let cut = Math.max(rest.lastIndexOf('. ', 200), rest.lastIndexOf('! ', 200), rest.lastIndexOf('? ', 200));
+          if (cut < 60) cut = rest.lastIndexOf(' ', 200);
+          if (cut < 40) cut = 200;
+          chunks.push(rest.slice(0, cut + 1).trim());
+          rest = rest.slice(cut + 1).trim();
+        }
+        if (rest) chunks.push(rest);
+      });
+      return chunks;
+    }
+
+    function speakNext(){
+      if (!ttsActive || ttsIdx >= ttsQueue.length) { stopTTS(); return; }
+      const u = new SpeechSynthesisUtterance(ttsQueue[ttsIdx++]);
+      u.lang = 'de-DE';
+      u.onend = () => { if (ttsActive) speakNext(); };
+      u.onerror = () => stopTTS();
+      window.speechSynthesis.speak(u);
     }
 
     function enhanceReader(){
       const body = document.getElementById('reader-body') || document.querySelector('.reader-body, .reader-content');
       if (!body) return;
       body.style.fontSize = fontSize + 'px';
-      if (document.getElementById('v53-reader-bar')) {
-        const words = (body.innerText || '').trim().split(/\s+/).filter(Boolean).length;
-        const m = document.getElementById('v53-read-time');
-        if (m) m.textContent = `⏱ ${Math.max(1, Math.round(words / 200))} Min.`;
-        return;
+      const rawText = (body.innerText || '').trim();
+      const sig = rawText.slice(0, 120) + ':' + rawText.length;
+      if (sig !== lastArticleSig) {
+        if (ttsActive) stopTTS();
+        lastArticleSig = sig;
       }
-      const bar = document.createElement('div');
-      bar.id = 'v53-reader-bar';
-      bar.className = 'v53-reader-bar';
-      const words = (body.innerText || '').trim().split(/\s+/).filter(Boolean).length;
-      bar.innerHTML = `
-        <button class="v53-btn" id="v53-fs-dec" title="Kleiner">A-</button>
-        <button class="v53-btn" id="v53-fs-inc" title="Größer">A+</button>
-        <button class="v53-btn" id="v53-tts-btn" title="Artikel vorlesen">🔊 Vorlesen</button>
-        <span class="v53-meta" id="v53-read-time">⏱ ${Math.max(1, Math.round(words / 200))} Min.</span>
-      `;
-      body.parentNode.insertBefore(bar, body);
+      const words = rawText ? rawText.split(/[ \t\r\n]+/).filter(Boolean).length : 0;
+      const readLabel = `⏱ ${Math.max(1, Math.round(words / 200))} Min.`;
 
-      document.getElementById('v53-fs-dec').onclick = () => {
-        fontSize = Math.max(13, fontSize - 2);
-        localStorage.setItem('v53_reader_fs', fontSize);
-        body.style.fontSize = fontSize + 'px';
-      };
-      document.getElementById('v53-fs-inc').onclick = () => {
-        fontSize = Math.min(26, fontSize + 2);
-        localStorage.setItem('v53_reader_fs', fontSize);
-        body.style.fontSize = fontSize + 'px';
-      };
-      document.getElementById('v53-tts-btn').onclick = () => {
-        if (!('speechSynthesis' in window)) return;
-        if (ttsSpeaking) { stopTTS(); return; }
-        const text = (body.innerText || '').trim();
-        if (!text) return;
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'de-DE';
-        u.onend = u.onerror = () => stopTTS();
-        ttsSpeaking = true;
-        const b = document.getElementById('v53-tts-btn');
-        if (b) { b.textContent = '⏹ Stopp'; b.classList.add('active'); }
-        window.speechSynthesis.speak(u);
-      };
+      let bar = document.getElementById('v54-reader-bar');
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.id = 'v54-reader-bar';
+        bar.className = 'v54-reader-bar';
+        bar.innerHTML = `
+          <button class="v54-btn" id="v54-fs-dec" title="Kleiner">A-</button>
+          <button class="v54-btn" id="v54-fs-inc" title="Größer">A+</button>
+          <button class="v54-btn" id="v54-tts-btn" title="Artikel vorlesen">🔊 Vorlesen</button>
+          <span class="v54-meta" id="v54-read-time"></span>
+        `;
+        body.parentNode.insertBefore(bar, body);
+
+        document.getElementById('v54-fs-dec').onclick = () => {
+          fontSize = Math.max(13, fontSize - 2);
+          localStorage.setItem('v54_reader_fs', fontSize);
+          body.style.fontSize = fontSize + 'px';
+        };
+        document.getElementById('v54-fs-inc').onclick = () => {
+          fontSize = Math.min(26, fontSize + 2);
+          localStorage.setItem('v54_reader_fs', fontSize);
+          body.style.fontSize = fontSize + 'px';
+        };
+        document.getElementById('v54-tts-btn').onclick = () => {
+          if (!('speechSynthesis' in window)) return;
+          if (ttsActive) { stopTTS(); return; }
+          const txt = (body.innerText || '').trim();
+          if (!txt) return;
+          window.speechSynthesis.cancel();
+          ttsQueue = chunkText(txt);
+          ttsIdx = 0;
+          ttsActive = true;
+          const b = document.getElementById('v54-tts-btn');
+          if (b) { b.textContent = '⏹ Stopp'; b.classList.add('active'); }
+          speakNext();
+        };
+      }
+      const metaEl = document.getElementById('v54-read-time');
+      if (metaEl && metaEl.textContent !== readLabel) metaEl.textContent = readLabel;
     }
 
-    const modalObs = new MutationObserver(() => {
-      const modal = document.getElementById('reader-modal') || document.querySelector('.reader-modal');
-      if (modal && getComputedStyle(modal).display !== 'none' && modal.classList.contains('open') || (modal && modal.style.display === 'flex')) {
-        setTimeout(enhanceReader, 80);
-      } else {
-        stopTTS();
-      }
-    });
-    window.addEventListener('DOMContentLoaded', () => {
-      const modal = document.getElementById('reader-modal') || document.querySelector('.reader-modal');
-      if (modal) modalObs.observe(modal, {attributes: true, childList: true, subtree: true});
-    });
-
-    // D) Dauerhafte Lesezeichen (überleben das 48h-Fenster)
-    const PERM_BM_KEY = 'hub_perm_bookmarks_v1';
-    function syncPermanentBookmarks(){
+    // D) Dauerhafte Lesezeichen inkl. Offline-Volltext (ereignisgesteuert)
+    const PERM_BM_KEY = 'hub_perm_bookmarks_v2';
+    function syncPermanentBookmarks(allowRestore){
       try {
         if (typeof globalArticles === 'undefined' || !Array.isArray(globalArticles)) return;
         const bmIds = JSON.parse(localStorage.getItem('hub_bookmarks') || '[]');
         const saved = JSON.parse(localStorage.getItem(PERM_BM_KEY) || '{}');
+        const oMap = (typeof offlineMap !== 'undefined' && offlineMap) ? offlineMap : {};
         let changed = false;
+        let restored = false;
+
         globalArticles.forEach(a => {
           if (bmIds.includes(a.id) || bmIds.includes(a.link)) {
-            if (!saved[a.link]) { saved[a.link] = a; changed = true; }
+            const offHtml = oMap[a.link] || (saved[a.link] && saved[a.link].offlineHtml) || '';
+            if (!saved[a.link] || (offHtml && !saved[a.link].offlineHtml)) {
+              saved[a.link] = { article: a, offlineHtml: offHtml };
+              changed = true;
+            }
           }
         });
+
         Object.keys(saved).forEach(link => {
-          const art = saved[link];
-          if (!bmIds.includes(art.id) && !bmIds.includes(link)) { delete saved[link]; changed = true; }
-          else if (!globalArticles.some(g => g.link === link)) { globalArticles.push(art); }
+          const entry = saved[link];
+          const art = entry && entry.article ? entry.article : entry;
+          if (!art) { delete saved[link]; changed = true; return; }
+          if (!bmIds.includes(art.id) && !bmIds.includes(link)) {
+            delete saved[link];
+            changed = true;
+          } else {
+            if (entry.offlineHtml && !oMap[link]) oMap[link] = entry.offlineHtml;
+            if (allowRestore && !globalArticles.some(g => g.link === link)) {
+              globalArticles.push(art);
+              restored = true;
+            }
+          }
         });
+
         if (changed) localStorage.setItem(PERM_BM_KEY, JSON.stringify(saved));
+        if (restored) {
+          if (typeof renderFeed === 'function') renderFeed();
+          else if (typeof applyFilters === 'function') applyFilters();
+        }
       } catch(e){}
     }
-    setInterval(syncPermanentBookmarks, 4000);
 
-    // E) Schlagwort-Highlighting (🏷️ Button unten rechts)
-    function applyHighlights(){
-      const raw = (localStorage.getItem('hub_highlights') || '').trim();
-      const terms = raw.split(',').map(s => s.trim()).filter(s => s.length >= 2);
-      if (!terms.length) return;
-      const esc = terms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-      const rx = new RegExp('(' + esc.join('|') + ')', 'gi');
-      document.querySelectorAll('.feed-card h3, .feed-card .card-title, .feed-card a.title').forEach(el => {
-        if (el.dataset.v53Hl === raw) return;
-        el.innerHTML = el.textContent.replace(rx, '<mark class="v53-hl">$1</mark>');
-        el.dataset.v53Hl = raw;
+    // E) Sicheres Textknoten-Highlighting (TreeWalker + Debounce)
+    function unwrapHighlights(root){
+      root.querySelectorAll('mark.v54-hl').forEach(m => {
+        const p = m.parentNode;
+        if (!p) return;
+        p.replaceChild(document.createTextNode(m.textContent || ''), m);
+        p.normalize();
       });
     }
-    window.addEventListener('DOMContentLoaded', () => {
-      const fab = document.createElement('button');
-      fab.id = 'v53-hl-fab';
-      fab.title = 'Schlagwörter hervorheben';
-      fab.textContent = '🏷️';
-      fab.onclick = () => {
-        const cur = localStorage.getItem('hub_highlights') || '';
-        const res = prompt('Schlagwörter zum Hervorheben (kommagetrennt, z. B. Linux, KI, E-Auto):', cur);
-        if (res !== null) {
-          localStorage.setItem('hub_highlights', res.trim());
-          document.querySelectorAll('[data-v53-hl]').forEach(el => { el.textContent = el.textContent; delete el.dataset.v53Hl; });
-          applyHighlights();
+
+    function highlightElement(el, lowerTerms){
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+      const nodes = [];
+      let n;
+      while ((n = walker.nextNode())) {
+        if (n.nodeValue && n.parentNode && n.parentNode.tagName !== 'MARK') nodes.push(n);
+      }
+      nodes.forEach(node => {
+        const text = node.nodeValue;
+        const lower = text.toLowerCase();
+        let pos = 0;
+        let frag = null;
+        while (pos < text.length) {
+          let bestIdx = -1;
+          let bestLen = 0;
+          for (let i = 0; i < lowerTerms.length; i++) {
+            const idx = lower.indexOf(lowerTerms[i], pos);
+            if (idx !== -1 && (bestIdx === -1 || idx < bestIdx || (idx === bestIdx && lowerTerms[i].length > bestLen))) {
+              bestIdx = idx;
+              bestLen = lowerTerms[i].length;
+            }
+          }
+          if (bestIdx === -1) break;
+          if (!frag) frag = document.createDocumentFragment();
+          if (bestIdx > pos) frag.appendChild(document.createTextNode(text.slice(pos, bestIdx)));
+          const mark = document.createElement('mark');
+          mark.className = 'v54-hl';
+          mark.textContent = text.slice(bestIdx, bestIdx + bestLen);
+          frag.appendChild(mark);
+          pos = bestIdx + bestLen;
         }
+        if (frag) {
+          if (pos < text.length) frag.appendChild(document.createTextNode(text.slice(pos)));
+          node.parentNode.replaceChild(frag, node);
+        }
+      });
+    }
+
+    function applyHighlights(forceReset){
+      const raw = (localStorage.getItem('hub_highlights') || '').trim();
+      const lowerTerms = raw.split(',').map(s => s.trim().toLowerCase()).filter(s => s.length >= 2);
+      document.querySelectorAll('.feed-card h3, .feed-card .card-title, .feed-card a.title').forEach(el => {
+        if (forceReset) { unwrapHighlights(el); delete el.dataset.v54Hl; }
+        if (!lowerTerms.length || el.dataset.v54Hl === raw) return;
+        unwrapHighlights(el);
+        highlightElement(el, lowerTerms);
+        el.dataset.v54Hl = raw;
+      });
+    }
+
+    onReady(() => {
+      // Reader-Modal & Body sauber getrennt beobachten (keine Schleife)
+      const modal = document.getElementById('reader-modal') || document.querySelector('.reader-modal');
+      const body = document.getElementById('reader-body') || document.querySelector('.reader-body, .reader-content');
+      if (modal) {
+        const isModalOpen = () => getComputedStyle(modal).display !== 'none' && (modal.classList.contains('open') || modal.style.display === 'flex' || modal.style.display === 'block');
+        new MutationObserver(() => {
+          if (isModalOpen()) setTimeout(enhanceReader, 40);
+          else stopTTS();
+        }).observe(modal, {attributes: true, attributeFilter: ['class', 'style']});
+      }
+      if (body) {
+        new MutationObserver(() => enhanceReader()).observe(body, {childList: true});
+      }
+
+      // Highlight-Button + Debounced Observer für den Feed
+      if (!document.getElementById('v54-hl-fab')) {
+        const fab = document.createElement('button');
+        fab.id = 'v54-hl-fab';
+        fab.title = 'Schlagwörter hervorheben';
+        fab.textContent = '🏷️';
+        fab.onclick = () => {
+          const cur = localStorage.getItem('hub_highlights') || '';
+          const res = prompt('Schlagwörter zum Hervorheben (kommagetrennt, z. B. Linux, KI, E-Auto):', cur);
+          if (res !== null) {
+            localStorage.setItem('hub_highlights', res.trim());
+            applyHighlights(true);
+          }
+        };
+        document.body.appendChild(fab);
+      }
+
+      let hlTimer = null;
+      const scheduleFeedWork = () => {
+        clearTimeout(hlTimer);
+        hlTimer = setTimeout(() => {
+          applyHighlights(false);
+          syncPermanentBookmarks(false);
+        }, 180);
       };
-      document.body.appendChild(fab);
-      setInterval(applyHighlights, 1500);
+      const feedRoot = document.querySelector('.main') || document.body;
+      new MutationObserver(scheduleFeedWork).observe(feedRoot, {childList: true, subtree: true});
+      document.addEventListener('click', () => setTimeout(() => syncPermanentBookmarks(false), 250));
+      document.addEventListener('touchend', () => setTimeout(() => syncPermanentBookmarks(false), 350));
+
+      // Einmaliger Initial-Sync, sobald Artikel geladen sind
+      let initTries = 0;
+      const waitInit = setInterval(() => {
+        initTries++;
+        if ((typeof globalArticles !== 'undefined' && globalArticles.length > 0) || initTries > 20) {
+          clearInterval(waitInit);
+          syncPermanentBookmarks(true);
+          applyHighlights(false);
+        }
+      }, 400);
     });
   })();
 
@@ -2511,10 +2652,10 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
 </html>
 """
 
-SW_SCRIPT = """const CACHE_NAME = 'news-hub-v53';
+SW_SCRIPT = """const CACHE_NAME = 'news-hub-v54';
 const ASSETS = ['./manifest.json', 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap', 'https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS))); self.skipWaiting(); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))); self.clients.claim(); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => (k !== CACHE_NAME && k !== 'news-hub-imgs-v54')).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {
   const url = e.request.url;
   const cleanUrl = url.split('?')[0];
@@ -2531,13 +2672,18 @@ self.addEventListener('fetch', e => {
     caches.match(e.request, {ignoreSearch: true}).then(cached => {
       if (cached) return cached;
       return fetch(e.request).then(res => {
-        if (e.request.destination === 'image' || (res && res.ok)) {
+                if (e.request.destination === 'image') {
           const cl = res.clone();
-          caches.open(CACHE_NAME).then(async c => {
+          caches.open('news-hub-imgs-v54').then(async c => {
             await c.put(e.request, cl);
             const keys = await c.keys();
-            if (keys.length > 150) { for (const k of keys.slice(0, keys.length - 150)) await c.delete(k); }
+            if (keys.length > 150) {
+              for (const k of keys.slice(0, keys.length - 150)) await c.delete(k);
+            }
           }).catch(()=>{});
+        } else if (res && res.ok) {
+          const cl = res.clone();
+          caches.open(CACHE_NAME).then(c => c.put(e.request, cl)).catch(()=>{});
         }
         return res;
       }).catch(() => new Response('', {status: 404}));
