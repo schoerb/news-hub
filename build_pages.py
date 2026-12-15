@@ -899,7 +899,6 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
       .v63-desk-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(59,130,246,0.1)}
       .v63-desk-ico{font-size:14px;line-height:1}
       .v63-desk-lbl{display:none}
-      .v63-desk-sep{width:1px;height:20px;background:var(--border);margin:0 2px;flex-shrink:0}
       #v63-undo-toast{bottom:24px}
     }
     @media (min-width: 1380px){
@@ -1333,7 +1332,7 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
 
           if('caches' in window){
             const imgUrls = liveArticles.map(a => a.image).filter(Boolean).slice(0, 120);
-            caches.open('news-hub-v63').then(async cache => {
+            caches.open('news-hub-v64').then(async cache => {
               for(const u of imgUrls){
                 try {
                   const match = await cache.match(u, {ignoreSearch: true});
@@ -3234,10 +3233,6 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
       sep.className = 'v63-menu-sep';
       menu.appendChild(sep);
 
-      const dSep = document.createElement('span');
-      dSep.className = 'v63-desk-sep';
-      deskBar.appendChild(dSep);
-
       const secView = document.createElement('div');
       secView.className = 'v63-menu-sec';
       secView.textContent = 'Ansicht & Tools';
@@ -3430,7 +3425,7 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
 </html>
 """
 
-SW_SCRIPT = """const CACHE_NAME = 'news-hub-v63';
+SW_SCRIPT = """const CACHE_NAME = 'news-hub-v64';
 const ASSETS = ['./manifest.json', 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap', 'https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => (k !== CACHE_NAME && k !== 'news-hub-imgs-v63')).map(k => caches.delete(k))))); self.clients.claim(); });
