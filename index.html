@@ -178,96 +178,90 @@
       .toast-container{left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:none}
     }
 
-    /* === News-Hub v61 CSS Start === */
+    /* === News-Hub v62 CSS Start === */
     .feed-card{content-visibility:auto;contain-intrinsic-size:0 260px;transition:opacity .2s ease,filter .2s ease}
     .feed-card.read,.feed-card.is-read{opacity:0.58;filter:grayscale(55%)}
-    .feed-card.v61-kbd-focus{outline:2px solid var(--accent,#3b82f6);outline-offset:2px}
+    .feed-card.v62-kbd-focus{outline:2px solid var(--accent,#3b82f6);outline-offset:2px}
     .feed-card img{transition:opacity .25s ease}
 
-    body.v61-compact .feed-grid,body.v61-compact #feed-container,body.v61-compact .cards-grid{display:flex!important;flex-direction:column!important;gap:6px!important}
-    body.v61-compact .feed-card{display:flex!important;flex-direction:row!important;align-items:center!important;gap:10px!important;padding:8px 10px!important;min-height:0!important;contain-intrinsic-size:0 72px}
-    body.v61-compact .feed-card img{width:64px!important;height:48px!important;object-fit:cover!important;border-radius:6px!important;flex-shrink:0!important;margin:0!important}
-    body.v61-compact .feed-card p,body.v61-compact .feed-card .card-summary,body.v61-compact .feed-card .summary{display:none!important}
+    body.v62-compact .feed-grid,body.v62-compact #feed-container,body.v62-compact .cards-grid{display:flex!important;flex-direction:column!important;gap:6px!important}
+    body.v62-compact .feed-card{display:flex!important;flex-direction:row!important;align-items:center!important;gap:10px!important;padding:8px 10px!important;min-height:0!important;contain-intrinsic-size:0 72px}
+    body.v62-compact .feed-card img{width:64px!important;height:48px!important;object-fit:cover!important;border-radius:6px!important;flex-shrink:0!important;margin:0!important}
+    body.v62-compact .feed-card p,body.v62-compact .feed-card .card-summary,body.v62-compact .feed-card .summary{display:none!important}
 
-    html[data-v61-amoled="1"]{--bg:#000000;--card:#0a0a0a;--surface:#0a0a0a;--border:#1e1e1e}
-    html[data-v61-amoled="1"] body,html[data-v61-amoled="1"] .main{background:#000000!important}
+    html[data-v62-amoled="1"]{--bg:#000000;--card:#0a0a0a;--surface:#0a0a0a;--border:#1e1e1e}
+    html[data-v62-amoled="1"] body,html[data-v62-amoled="1"] .main{background:#000000!important}
 
     #reader-body,.reader-body,.reader-content{max-width:65ch;margin-left:auto;margin-right:auto;line-height:1.68;touch-action:pan-y}
-    .v61-serif #reader-body,.v61-serif .reader-body,.v61-serif .reader-content{font-family:Georgia,'Times New Roman',serif!important}
-    .v61-sepia,.v61-sepia .reader-modal-content,.v61-sepia .modal-content,.v61-sepia .v61-bottom-bar{background:#f4ecd8!important;color:#3b2f1e!important;border-color:#d8cbb0!important}
-    .v61-sepia a{color:#8b4513!important}
+    .v62-serif #reader-body,.v62-serif .reader-body,.v62-serif .reader-content{font-family:Georgia,'Times New Roman',serif!important}
+    .v62-sepia,.v62-sepia .reader-modal-content,.v62-sepia .modal-content,.v62-sepia .v62-bottom-bar{background:#f4ecd8!important;color:#3b2f1e!important;border-color:#d8cbb0!important}
+    .v62-sepia a{color:#8b4513!important}
 
-    #v61-progress{position:sticky;top:0;left:0;height:3px;width:0%;background:var(--accent,#3b82f6);z-index:1002;transition:width 60ms linear;border-radius:2px}
-    .v61-reader-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 0 10px;margin-bottom:10px;border-bottom:1px solid var(--border);font-size:13px}
-    .v61-btn{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:4px 9px;cursor:pointer;font-size:13px;font-weight:600}
-    .v61-btn:hover,.v61-btn.active{border-color:var(--accent);color:var(--accent)}
-    .v61-meta{margin-left:auto;opacity:0.75;font-size:12px}
-    .v61-bottom-bar{position:sticky;bottom:0;left:0;right:0;display:flex;justify-content:space-around;align-items:center;gap:6px;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));margin-top:16px;background:var(--card);border-top:1px solid var(--border);backdrop-filter:blur(10px);z-index:1001}
-    .v61-bottom-bar button{flex:1;background:transparent;color:inherit;border:1px solid var(--border);border-radius:8px;padding:7px 4px;font-size:14px;cursor:pointer}
-    .v61-bottom-bar button:active,.v61-bottom-bar button.active{border-color:var(--accent);color:var(--accent)}
+    #v62-progress{position:sticky;top:0;left:0;height:3px;width:0%;background:var(--accent,#3b82f6);z-index:1002;transition:width 60ms linear;border-radius:2px}
+    .v62-reader-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 0 10px;margin-bottom:10px;border-bottom:1px solid var(--border);font-size:13px}
+    .v62-btn{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:4px 9px;cursor:pointer;font-size:13px;font-weight:600}
+    .v62-btn:hover,.v62-btn.active{border-color:var(--accent);color:var(--accent)}
+    .v62-meta{margin-left:auto;opacity:0.75;font-size:12px}
+    .v62-bottom-bar{position:sticky;bottom:0;left:0;right:0;display:flex;justify-content:space-around;align-items:center;gap:6px;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));margin-top:16px;background:var(--card);border-top:1px solid var(--border);backdrop-filter:blur(10px);z-index:1001}
+    .v62-bottom-bar button{flex:1;background:transparent;color:inherit;border:1px solid var(--border);border-radius:8px;padding:7px 4px;font-size:14px;cursor:pointer}
+    .v62-bottom-bar button:active,.v62-bottom-bar button.active{border-color:var(--accent);color:var(--accent)}
 
-    mark.v61-hl{background:rgba(250,204,21,0.35);color:inherit;padding:0 3px;border-radius:3px}
+    mark.v62-hl{background:rgba(250,204,21,0.35);color:inherit;padding:0 3px;border-radius:3px}
 
-    /* Mobil (<= 768px): oben links Hamburger + Suchleiste, unten rechts FAB */
-    #v61-desktop-bar{display:none}
-    #v61-mob-menu-btn{display:none;align-items:center;justify-content:center;width:38px;height:38px;flex-shrink:0;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:18px;cursor:pointer;line-height:1}
-    #v61-mob-menu-btn:active{border-color:var(--accent);color:var(--accent)}
-
+    /* Mobil (<= 768px): erste Zeile + Suchleiste mit Zähler-Buttons bleiben oben; Tools im FAB unten rechts */
+    #v62-desktop-bar{display:none}
     @media (max-width: 768px){
-      #v61-mob-menu-btn{display:inline-flex!important}
-      .v61-search-row{display:flex!important;align-items:center!important;gap:8px!important;width:100%!important;flex-wrap:nowrap!important}
-      .v61-search-box{display:flex!important;align-items:center!important;flex:1 1 auto!important;min-width:0!important;width:auto!important}
-      .v61-search-inp{flex:1 1 auto!important;width:100%!important;min-width:0!important}
+      .v62-search-row{display:flex!important;align-items:center!important;gap:6px!important;width:100%!important;flex-wrap:nowrap!important}
+      .v62-search-box{display:flex!important;align-items:center!important;flex:1 1 0!important;min-width:0!important}
+      .v62-search-inp{flex:1 1 auto!important;width:100%!important;min-width:0!important}
     }
 
-    #v61-fab-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.34);backdrop-filter:blur(2px);z-index:940}
-    #v61-fab-backdrop.open{display:block}
-    #v61-fab-wrap{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:950;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
-    #v61-fab-btn{width:48px;height:48px;border-radius:50%;background:var(--card);color:var(--text);border:1px solid var(--border);box-shadow:0 4px 16px rgba(0,0,0,0.34);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .18s ease,border-color .18s ease}
-    #v61-fab-btn:hover,#v61-fab-wrap.open #v61-fab-btn{border-color:var(--accent);color:var(--accent)}
-    #v61-fab-wrap.open #v61-fab-btn{transform:rotate(90deg)}
+    #v62-fab-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.34);backdrop-filter:blur(2px);z-index:940}
+    #v62-fab-backdrop.open{display:block}
+    #v62-fab-wrap{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:950;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+    #v62-fab-btn{width:48px;height:48px;border-radius:50%;background:var(--card);color:var(--text);border:1px solid var(--border);box-shadow:0 4px 16px rgba(0,0,0,0.34);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .18s ease,border-color .18s ease}
+    #v62-fab-btn:hover,#v62-fab-wrap.open #v62-fab-btn{border-color:var(--accent);color:var(--accent)}
+    #v62-fab-wrap.open #v62-fab-btn{transform:rotate(90deg)}
 
-    #v61-fab-menu{display:none;flex-direction:column;gap:4px;min-width:244px;max-width:min(290px,calc(100vw - 32px));max-height:74vh;overflow-y:auto;padding:8px;border-radius:14px;background:var(--card);border:1px solid var(--border);box-shadow:0 10px 30px rgba(0,0,0,0.44)}
-    #v61-fab-wrap.open #v61-fab-menu{display:flex;animation:v61pop .14s ease-out}
-    @keyframes v61pop{from{opacity:0;transform:translateY(8px) scale(0.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+    #v62-fab-menu{display:none;flex-direction:column;gap:4px;min-width:244px;max-width:min(290px,calc(100vw - 32px));max-height:74vh;overflow-y:auto;padding:8px;border-radius:14px;background:var(--card);border:1px solid var(--border);box-shadow:0 10px 30px rgba(0,0,0,0.44)}
+    #v62-fab-wrap.open #v62-fab-menu{display:flex;animation:v62pop .14s ease-out}
+    @keyframes v62pop{from{opacity:0;transform:translateY(8px) scale(0.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 
-    #v61-menu-status{font-size:11.5px;opacity:0.68;padding:4px 10px 6px;border-bottom:1px solid var(--border);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .v61-menu-sec{font-size:10px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;opacity:0.55;padding:6px 8px 2px}
-    .v61-menu-sep{height:1px;background:var(--border);margin:4px 4px;opacity:0.8}
-    .v61-menu-item{width:100%;display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--text);font-size:13.5px;font-weight:500;cursor:pointer;text-align:left;transition:background .15s ease,border-color .15s ease}
-    .v61-menu-item:hover{background:rgba(127,127,127,0.12)}
-    .v61-menu-item.active{border-color:var(--accent);color:var(--accent);background:rgba(59,130,246,0.08)}
-    .v61-menu-ico{width:22px;text-align:center;font-size:15px;flex-shrink:0;line-height:1}
-    .v61-menu-lbl{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .v61-menu-pill{font-size:11px;font-weight:600;opacity:0.78;padding:2px 7px;border-radius:999px;border:1px solid var(--border);flex-shrink:0}
-    .v61-menu-item.active .v61-menu-pill{border-color:var(--accent);opacity:1}
+    .v62-menu-sec{font-size:10px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;opacity:0.55;padding:6px 8px 2px}
+    .v62-menu-sep{height:1px;background:var(--border);margin:4px 4px;opacity:0.8}
+    .v62-menu-item{width:100%;display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--text);font-size:13.5px;font-weight:500;cursor:pointer;text-align:left;transition:background .15s ease,border-color .15s ease}
+    .v62-menu-item:hover{background:rgba(127,127,127,0.12)}
+    .v62-menu-item.active{border-color:var(--accent);color:var(--accent);background:rgba(59,130,246,0.08)}
+    .v62-menu-ico{width:22px;text-align:center;font-size:15px;flex-shrink:0;line-height:1}
+    .v62-menu-lbl{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .v62-menu-pill{font-size:11px;font-weight:600;opacity:0.78;padding:2px 7px;border-radius:999px;border:1px solid var(--border);flex-shrink:0}
+    .v62-menu-item.active .v62-menu-pill{border-color:var(--accent);opacity:1}
 
-    /* Desktop (>= 769px): saubere 1-Klick-Leiste neben dem Suchfeld, keine Überlappung */
+    /* Desktop (>= 769px): Suchfeld + Zähler-Buttons + Desktop-Tools sauber nebeneinander */
     @media (min-width: 769px){
-      #v61-fab-wrap,#v61-fab-backdrop,#v61-mob-menu-btn{display:none!important}
-      .v61-search-row{display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important;width:100%!important}
-      .v61-search-box{display:flex!important;align-items:center!important;flex:1 1 200px!important;min-width:160px!important}
-      .v61-search-inp{flex:1 1 auto!important;min-width:100px!important}
-      #v61-desktop-bar{display:inline-flex!important;align-items:center;gap:6px;flex-wrap:wrap;flex-shrink:0;margin-left:auto}
-      .v61-desk-btn{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 9px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:12.5px;font-weight:500;cursor:pointer;white-space:nowrap;line-height:1;transition:border-color .15s ease,color .15s ease,background .15s ease}
-      .v61-desk-btn:hover{border-color:var(--accent);color:var(--accent)}
-      .v61-desk-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(59,130,246,0.1)}
-      .v61-desk-ico{font-size:14px;line-height:1}
-      .v61-desk-lbl{display:none}
-      .v61-desk-cnt{font-size:11px;font-weight:700;opacity:0.85}
-      .v61-desk-sep{width:1px;height:20px;background:var(--border);margin:0 2px;flex-shrink:0}
-      #v61-undo-toast{bottom:24px}
+      #v62-fab-wrap,#v62-fab-backdrop{display:none!important}
+      .v62-search-row{display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important;width:100%!important}
+      .v62-search-box{display:flex!important;align-items:center!important;flex:1 1 200px!important;min-width:160px!important}
+      .v62-search-inp{flex:1 1 auto!important;min-width:100px!important}
+      #v62-desktop-bar{display:inline-flex!important;align-items:center;gap:6px;flex-wrap:wrap;flex-shrink:0}
+      .v62-desk-btn{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 9px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:12.5px;font-weight:500;cursor:pointer;white-space:nowrap;line-height:1;transition:border-color .15s ease,color .15s ease,background .15s ease}
+      .v62-desk-btn:hover{border-color:var(--accent);color:var(--accent)}
+      .v62-desk-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(59,130,246,0.1)}
+      .v62-desk-ico{font-size:14px;line-height:1}
+      .v62-desk-lbl{display:none}
+      .v62-desk-sep{width:1px;height:20px;background:var(--border);margin:0 2px;flex-shrink:0}
+      #v62-undo-toast{bottom:24px}
     }
     @media (min-width: 1240px){
-      .v61-desk-lbl{display:inline}
+      .v62-desk-lbl{display:inline}
     }
 
-    .v61-skel-wrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;padding:14px}
-    .v61-skel{height:210px;border-radius:12px;background:linear-gradient(90deg,var(--card) 25%,var(--border) 50%,var(--card) 75%);background-size:200% 100%;animation:v61shimmer 1.2s infinite}
-    @keyframes v61shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
-    #v61-undo-toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:var(--card);color:var(--text);border:1px solid var(--accent);border-radius:10px;padding:8px 14px;display:flex;align-items:center;gap:10px;z-index:2000;box-shadow:0 4px 16px rgba(0,0,0,0.35);font-size:13px}
-    #v61-undo-toast button{background:var(--accent);color:#fff;border:none;border-radius:6px;padding:4px 10px;cursor:pointer;font-weight:600}
-    /* === News-Hub v61 CSS End === */
+    .v62-skel-wrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;padding:14px}
+    .v62-skel{height:210px;border-radius:12px;background:linear-gradient(90deg,var(--card) 25%,var(--border) 50%,var(--card) 75%);background-size:200% 100%;animation:v62shimmer 1.2s infinite}
+    @keyframes v62shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+    #v62-undo-toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:var(--card);color:var(--text);border:1px solid var(--accent);border-radius:10px;padding:8px 14px;display:flex;align-items:center;gap:10px;z-index:2000;box-shadow:0 4px 16px rgba(0,0,0,0.35);font-size:13px}
+    #v62-undo-toast button{background:var(--accent);color:#fff;border:none;border-radius:6px;padding:4px 10px;cursor:pointer;font-weight:600}
+    /* === News-Hub v62 CSS End === */
 
   </style>
 </head>
@@ -372,7 +366,7 @@
   </main>
   <script>
     window.IS_ARCHIVE = false;
-    const configuredSources = ["ComputerBase", "OMG! Ubuntu!", "9to5Google", "Topthemen - SZ.de", "WinFuture News", "GoogleWatchBlog", "mobiFlip", "Android Headlines", "Android Police", "teltarif.de", "Düsseldorf | RP ONLINE", "Caschys Blog", "Notebookcheck.com", "Deskmodder.de", "heise online News", "Android Authority", "XDA", "Travel-Dealz.de", "SmartDroid.de", "Aktuell - FAZ.NET", "Android Sage", "9to5Linux"], feedHealth = [{"title": "ComputerBase", "status": "ok", "code": 200}, {"title": "OMG! Ubuntu!", "status": "ok", "code": 200}, {"title": "9to5Google", "status": "ok", "code": 200}, {"title": "Topthemen - SZ.de", "status": "ok", "code": 200}, {"title": "WinFuture News", "status": "error", "code": 403}, {"title": "GoogleWatchBlog", "status": "ok", "code": 200}, {"title": "mobiFlip", "status": "ok", "code": 200}, {"title": "Android Headlines", "status": "ok", "code": 200}, {"title": "Android Police", "status": "ok", "code": 200}, {"title": "teltarif.de", "status": "ok", "code": 200}, {"title": "Düsseldorf | RP ONLINE", "status": "ok", "code": 200}, {"title": "Caschys Blog", "status": "ok", "code": 200}, {"title": "Notebookcheck.com", "status": "ok", "code": 200}, {"title": "Deskmodder.de", "status": "exception", "code": "timeout"}, {"title": "heise online News", "status": "ok", "code": 200}, {"title": "Android Authority", "status": "ok", "code": 200}, {"title": "XDA", "status": "ok", "code": 200}, {"title": "Travel-Dealz.de", "status": "ok", "code": 200}, {"title": "SmartDroid.de", "status": "ok", "code": 200}, {"title": "Aktuell - FAZ.NET", "status": "parse_error", "code": 302}, {"title": "Android Sage", "status": "ok", "code": 200}, {"title": "9to5Linux", "status": "error", "code": 403}], buildTime = "15.12.2026 13:09";
+    const configuredSources = ["ComputerBase", "OMG! Ubuntu!", "9to5Google", "Topthemen - SZ.de", "WinFuture News", "GoogleWatchBlog", "mobiFlip", "Android Headlines", "Android Police", "teltarif.de", "Düsseldorf | RP ONLINE", "Caschys Blog", "Notebookcheck.com", "Deskmodder.de", "heise online News", "Android Authority", "XDA", "Travel-Dealz.de", "SmartDroid.de", "Aktuell - FAZ.NET", "Android Sage", "9to5Linux"], feedHealth = [{"title": "ComputerBase", "status": "ok", "code": 200}, {"title": "OMG! Ubuntu!", "status": "ok", "code": 200}, {"title": "9to5Google", "status": "ok", "code": 200}, {"title": "Topthemen - SZ.de", "status": "ok", "code": 200}, {"title": "WinFuture News", "status": "error", "code": 403}, {"title": "GoogleWatchBlog", "status": "ok", "code": 200}, {"title": "mobiFlip", "status": "ok", "code": 200}, {"title": "Android Headlines", "status": "ok", "code": 200}, {"title": "Android Police", "status": "ok", "code": 200}, {"title": "teltarif.de", "status": "ok", "code": 200}, {"title": "Düsseldorf | RP ONLINE", "status": "ok", "code": 200}, {"title": "Caschys Blog", "status": "ok", "code": 200}, {"title": "Notebookcheck.com", "status": "ok", "code": 200}, {"title": "Deskmodder.de", "status": "exception", "code": "timeout"}, {"title": "heise online News", "status": "ok", "code": 200}, {"title": "Android Authority", "status": "ok", "code": 200}, {"title": "XDA", "status": "ok", "code": 200}, {"title": "Travel-Dealz.de", "status": "ok", "code": 200}, {"title": "SmartDroid.de", "status": "ok", "code": 200}, {"title": "Aktuell - FAZ.NET", "status": "parse_error", "code": 302}, {"title": "Android Sage", "status": "ok", "code": 200}, {"title": "9to5Linux", "status": "error", "code": 403}], buildTime = "15.12.2026 18:38";
     const SYNC_VAR_URL = "https://api.github.com/repos/schoerb/news-hub/actions/variables/NEWSHUB_SYNC";
     const SYNC_VARS_CREATE_URL = "https://api.github.com/repos/schoerb/news-hub/actions/variables";
     let rawData = "", globalArticles = [], liveArticles = [], offlineMap = {}, counts = {}, tagCounts = {}, activeSource = 'all', activeTag = '', searchQuery = localStorage.getItem('hub_search_q') || '', searchExcludeMode = localStorage.getItem('hub_search_ex') === 'true', onlySaved = false, onlyUnread = false, sortUnseenFirst = localStorage.getItem('sort_unseen') === 'true', kbIndex = -1, sTimer = null, toastTimer = null, pollInterval = null, syncPushTimer = null, isSyncing = false, lastFetchTs = Date.now();
@@ -678,7 +672,7 @@
 
         if(parsedOff){
           offlineMap = parsedOff;
-          try { localStorage.setItem('offline_articles_48h_v61', JSON.stringify(offlineMap)); } catch(e){}
+          try { localStorage.setItem('offline_articles_48h_v62', JSON.stringify(offlineMap)); } catch(e){}
           const cnt = Object.keys(offlineMap).length;
           if(el){ el.innerHTML = `📥 ${cnt} Offline`; el.style.color = 'var(--accent)'; }
 
@@ -689,7 +683,7 @@
 
           if('caches' in window){
             const imgUrls = liveArticles.map(a => a.image).filter(Boolean).slice(0, 120);
-            caches.open('news-hub-v61').then(async cache => {
+            caches.open('news-hub-v62').then(async cache => {
               for(const u of imgUrls){
                 try {
                   const match = await cache.match(u, {ignoreSearch: true});
@@ -1789,9 +1783,9 @@
 
     document.addEventListener('DOMContentLoaded', init);
 
-  /* === News-Hub v61 Enhancements === */
+  /* === News-Hub v62 Enhancements === */
   (function(){
-    const CUR_V = 'v61';
+    const CUR_V = 'v62';
     const LF = String.fromCharCode(10);
     const CR = String.fromCharCode(13);
     const TAB = String.fromCharCode(9);
@@ -1803,7 +1797,7 @@
 
     // A) localStorage-Müllabfuhr für veraltete Versions-Keys
     try {
-      const prefixes = ['offline_articles_48h_v61_v', 'cached_articles_48h_v61_v', 'cached_articles_ts_v61_v'];
+      const prefixes = ['offline_articles_48h_v62_v', 'cached_articles_48h_v62_v', 'cached_articles_ts_v62_v'];
       for (let i = localStorage.length - 1; i >= 0; i--) {
         const k = localStorage.key(i);
         if (k && prefixes.some(p => k.startsWith(p)) && !k.endsWith('_' + CUR_V)) {
@@ -1822,7 +1816,7 @@
     };
 
     function getThemeMode(){
-      const stored = localStorage.getItem('v61_theme_mode') || localStorage.getItem('v60_theme_mode') || localStorage.getItem('v59_theme_mode') || localStorage.getItem('v58_theme_mode');
+      const stored = localStorage.getItem('v62_theme_mode') || localStorage.getItem('v61_theme_mode') || localStorage.getItem('v60_theme_mode') || localStorage.getItem('v59_theme_mode');
       if (stored && THEME_MODES.includes(stored)) return stored;
       if (localStorage.getItem('v55_amoled') === '1') return 'amoled';
       const legacy = localStorage.getItem('hub_theme');
@@ -1831,33 +1825,33 @@
     }
 
     function applyThemeMode(mode){
-      localStorage.setItem('v61_theme_mode', mode);
+      localStorage.setItem('v62_theme_mode', mode);
       if (mode === 'system') {
         localStorage.removeItem('hub_theme');
-        document.documentElement.removeAttribute('data-v61-amoled');
+        document.documentElement.removeAttribute('data-v62-amoled');
         const sysLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
         document.documentElement.setAttribute('data-theme', sysLight ? 'light' : 'dark');
       } else if (mode === 'light') {
         localStorage.setItem('hub_theme', 'light');
-        document.documentElement.removeAttribute('data-v61-amoled');
+        document.documentElement.removeAttribute('data-v62-amoled');
         document.documentElement.setAttribute('data-theme', 'light');
       } else if (mode === 'dark') {
         localStorage.setItem('hub_theme', 'dark');
-        document.documentElement.removeAttribute('data-v61-amoled');
+        document.documentElement.removeAttribute('data-v62-amoled');
         document.documentElement.setAttribute('data-theme', 'dark');
       } else if (mode === 'amoled') {
         localStorage.setItem('hub_theme', 'dark');
         document.documentElement.setAttribute('data-theme', 'dark');
-        document.documentElement.setAttribute('data-v61-amoled', '1');
+        document.documentElement.setAttribute('data-v62-amoled', '1');
       }
       const m = THEME_META[mode] || THEME_META.system;
-      const ico = document.getElementById('v61-theme-ico');
-      const pill = document.getElementById('v61-theme-pill');
+      const ico = document.getElementById('v62-theme-ico');
+      const pill = document.getElementById('v62-theme-pill');
       if (ico) ico.textContent = m.ico;
       if (pill) pill.textContent = m.pill;
-      const dIco = document.getElementById('v61-desk-theme-ico');
-      const dLbl = document.getElementById('v61-desk-theme-lbl');
-      const dBtn = document.getElementById('v61-desk-theme');
+      const dIco = document.getElementById('v62-desk-theme-ico');
+      const dLbl = document.getElementById('v62-desk-theme-lbl');
+      const dBtn = document.getElementById('v62-desk-theme');
       if (dIco) dIco.textContent = m.ico;
       if (dLbl) dLbl.textContent = m.pill;
       if (dBtn) dBtn.title = 'Design: ' + m.pill + ' (klicken zum Wechseln)';
@@ -1870,26 +1864,26 @@
       });
     }
 
-    const isCompactInit = (localStorage.getItem('v61_compact') ?? localStorage.getItem('v60_compact') ?? localStorage.getItem('v59_compact') ?? localStorage.getItem('v58_compact')) === '1';
+    const isCompactInit = (localStorage.getItem('v62_compact') ?? localStorage.getItem('v61_compact') ?? localStorage.getItem('v60_compact') ?? localStorage.getItem('v59_compact')) === '1';
     onReady(() => {
-      if (isCompactInit) document.body.classList.add('v61-compact');
+      if (isCompactInit) document.body.classList.add('v62-compact');
     });
 
     // C) Skeleton-Loader + Selbstheilung falls App hängt
     function manageSkeleton(){
       const hasCards = document.querySelectorAll('.feed-card').length > 0;
-      const existing = document.getElementById('v61-skel-wrap');
+      const existing = document.getElementById('v62-skel-wrap');
       if (hasCards) { if (existing) existing.remove(); return; }
       const t = document.getElementById('current-title');
       const txt = (t && t.textContent ? t.textContent : '').toLowerCase();
       if (txt.includes('meldungen laden') && !existing) {
         const host = document.querySelector('.main') || document.body;
         const wrap = document.createElement('div');
-        wrap.id = 'v61-skel-wrap';
-        wrap.className = 'v61-skel-wrap';
+        wrap.id = 'v62-skel-wrap';
+        wrap.className = 'v62-skel-wrap';
         for (let i = 0; i < 6; i++) {
           const d = document.createElement('div');
-          d.className = 'v61-skel';
+          d.className = 'v62-skel';
           wrap.appendChild(d);
         }
         host.appendChild(wrap);
@@ -1901,8 +1895,8 @@
       const t = document.getElementById('current-title');
       const cards = document.querySelectorAll('.feed-card');
       const txt = (t && t.textContent ? t.textContent : '').toLowerCase();
-      if (txt.includes('meldungen laden') && cards.length === 0 && !sessionStorage.getItem('v61_healed')) {
-        sessionStorage.setItem('v61_healed', '1');
+      if (txt.includes('meldungen laden') && cards.length === 0 && !sessionStorage.getItem('v62_healed')) {
+        sessionStorage.setItem('v62_healed', '1');
         try {
           Object.keys(localStorage).forEach(k => {
             if (k.includes('offline_articles') || k.includes('cached_articles')) localStorage.removeItem(k);
@@ -1914,10 +1908,10 @@
 
     // D) Reader: Pinch-to-Zoom (Reflow), Doppeltipp-Reset, Fortschrittsbalken, Serif/Sepia, TTS, Bottom-Bar
     let fontSize = parseInt(
+      localStorage.getItem('v62_reader_fs') ||
       localStorage.getItem('v61_reader_fs') ||
       localStorage.getItem('v60_reader_fs') ||
-      localStorage.getItem('v59_reader_fs') ||
-      localStorage.getItem('v58_reader_fs') || '16',
+      localStorage.getItem('v59_reader_fs') || '16',
       10
     );
     let ttsActive = false;
@@ -1928,7 +1922,7 @@
 
     function applyFontSize(sz){
       fontSize = Math.max(13, Math.min(28, Math.round(sz)));
-      localStorage.setItem('v61_reader_fs', String(fontSize));
+      localStorage.setItem('v62_reader_fs', String(fontSize));
       const body = document.getElementById('reader-body') || document.querySelector('.reader-body, .reader-content');
       if (body) body.style.fontSize = fontSize + 'px';
     }
@@ -1938,9 +1932,9 @@
       ttsQueue = [];
       ttsIdx = 0;
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      const b = document.getElementById('v61-tts-btn');
+      const b = document.getElementById('v62-tts-btn');
       if (b) { b.textContent = '🔊'; b.classList.remove('active'); }
-      const bb = document.getElementById('v61-bot-tts');
+      const bb = document.getElementById('v62-bot-tts');
       if (bb) bb.classList.remove('active');
     }
 
@@ -1982,9 +1976,9 @@
       ttsQueue = chunkText(txt);
       ttsIdx = 0;
       ttsActive = true;
-      const b = document.getElementById('v61-tts-btn');
+      const b = document.getElementById('v62-tts-btn');
       if (b) { b.textContent = '⏹'; b.classList.add('active'); }
-      const bb = document.getElementById('v61-bot-tts');
+      const bb = document.getElementById('v62-bot-tts');
       if (bb) bb.classList.add('active');
       speakNext();
     }
@@ -2033,7 +2027,7 @@
       el.addEventListener('touchend', () => {
         if (startDist > 0) {
           startDist = 0;
-          localStorage.setItem('v61_reader_fs', String(fontSize));
+          localStorage.setItem('v62_reader_fs', String(fontSize));
         }
       }, {passive: true});
     }
@@ -2046,10 +2040,10 @@
       body.style.fontSize = fontSize + 'px';
       bindPinchZoom(body);
 
-      const serifOn = (localStorage.getItem('v61_serif') ?? localStorage.getItem('v60_serif') ?? localStorage.getItem('v59_serif')) === '1';
-      const sepiaOn = (localStorage.getItem('v61_sepia') ?? localStorage.getItem('v60_sepia') ?? localStorage.getItem('v59_sepia')) === '1';
-      if (serifOn) modal.classList.add('v61-serif');
-      if (sepiaOn) modal.classList.add('v61-sepia');
+      const serifOn = (localStorage.getItem('v62_serif') ?? localStorage.getItem('v61_serif') ?? localStorage.getItem('v60_serif')) === '1';
+      const sepiaOn = (localStorage.getItem('v62_sepia') ?? localStorage.getItem('v61_sepia') ?? localStorage.getItem('v60_sepia')) === '1';
+      if (serifOn) modal.classList.add('v62-serif');
+      if (sepiaOn) modal.classList.add('v62-sepia');
 
       const rawText = (body.innerText || '').trim();
       const sig = rawText.slice(0, 120) + ':' + rawText.length;
@@ -2064,9 +2058,9 @@
 
       const scrollBox = body.closest('.reader-modal-content, .modal-content, .reader-container') || modal;
 
-      if (!document.getElementById('v61-progress')) {
+      if (!document.getElementById('v62-progress')) {
         const prog = document.createElement('div');
-        prog.id = 'v61-progress';
+        prog.id = 'v62-progress';
         scrollBox.insertBefore(prog, scrollBox.firstChild);
         scrollBox.addEventListener('scroll', () => {
           const max = scrollBox.scrollHeight - scrollBox.clientHeight;
@@ -2075,60 +2069,60 @@
         }, {passive: true});
       }
 
-      if (!document.getElementById('v61-reader-bar')) {
+      if (!document.getElementById('v62-reader-bar')) {
         const bar = document.createElement('div');
-        bar.id = 'v61-reader-bar';
-        bar.className = 'v61-reader-bar';
+        bar.id = 'v62-reader-bar';
+        bar.className = 'v62-reader-bar';
         bar.innerHTML = `
-          <button class="v61-btn" id="v61-fs-dec" title="Kleiner">A-</button>
-          <button class="v61-btn" id="v61-fs-inc" title="Größer">A+</button>
-          <button class="v61-btn" id="v61-serif-btn" title="Serifenschrift">Aa</button>
-          <button class="v61-btn" id="v61-sepia-btn" title="Sepia-Modus">📜</button>
-          <button class="v61-btn" id="v61-tts-btn" title="Vorlesen">🔊</button>
-          <span class="v61-meta" id="v61-read-time"></span>
+          <button class="v62-btn" id="v62-fs-dec" title="Kleiner">A-</button>
+          <button class="v62-btn" id="v62-fs-inc" title="Größer">A+</button>
+          <button class="v62-btn" id="v62-serif-btn" title="Serifenschrift">Aa</button>
+          <button class="v62-btn" id="v62-sepia-btn" title="Sepia-Modus">📜</button>
+          <button class="v62-btn" id="v62-tts-btn" title="Vorlesen">🔊</button>
+          <span class="v62-meta" id="v62-read-time"></span>
         `;
         body.parentNode.insertBefore(bar, body);
 
-        document.getElementById('v61-fs-dec').onclick = () => applyFontSize(fontSize - 2);
-        document.getElementById('v61-fs-inc').onclick = () => applyFontSize(fontSize + 2);
-        const sBtn = document.getElementById('v61-serif-btn');
+        document.getElementById('v62-fs-dec').onclick = () => applyFontSize(fontSize - 2);
+        document.getElementById('v62-fs-inc').onclick = () => applyFontSize(fontSize + 2);
+        const sBtn = document.getElementById('v62-serif-btn');
         if (serifOn) sBtn.classList.add('active');
         sBtn.onclick = () => {
-          const on = modal.classList.toggle('v61-serif');
+          const on = modal.classList.toggle('v62-serif');
           sBtn.classList.toggle('active', on);
-          localStorage.setItem('v61_serif', on ? '1' : '0');
+          localStorage.setItem('v62_serif', on ? '1' : '0');
         };
-        const sepBtn = document.getElementById('v61-sepia-btn');
+        const sepBtn = document.getElementById('v62-sepia-btn');
         if (sepiaOn) sepBtn.classList.add('active');
         sepBtn.onclick = () => {
-          const on = modal.classList.toggle('v61-sepia');
+          const on = modal.classList.toggle('v62-sepia');
           sepBtn.classList.toggle('active', on);
-          localStorage.setItem('v61_sepia', on ? '1' : '0');
+          localStorage.setItem('v62_sepia', on ? '1' : '0');
         };
-        document.getElementById('v61-tts-btn').onclick = toggleTTS;
+        document.getElementById('v62-tts-btn').onclick = toggleTTS;
       }
 
-      if (!document.getElementById('v61-bottom-bar')) {
+      if (!document.getElementById('v62-bottom-bar')) {
         const bbar = document.createElement('div');
-        bbar.id = 'v61-bottom-bar';
-        bbar.className = 'v61-bottom-bar';
+        bbar.id = 'v62-bottom-bar';
+        bbar.className = 'v62-bottom-bar';
         bbar.innerHTML = `
-          <button id="v61-bot-tts" title="Vorlesen">🔊</button>
-          <button id="v61-bot-bm" title="Merken">⭐</button>
-          <button id="v61-bot-open" title="Original öffnen">↗</button>
-          <button id="v61-bot-close" title="Schließen">✕</button>
+          <button id="v62-bot-tts" title="Vorlesen">🔊</button>
+          <button id="v62-bot-bm" title="Merken">⭐</button>
+          <button id="v62-bot-open" title="Original öffnen">↗</button>
+          <button id="v62-bot-close" title="Schließen">✕</button>
         `;
         scrollBox.appendChild(bbar);
-        document.getElementById('v61-bot-tts').onclick = toggleTTS;
-        document.getElementById('v61-bot-bm').onclick = () => {
+        document.getElementById('v62-bot-tts').onclick = toggleTTS;
+        document.getElementById('v62-bot-bm').onclick = () => {
           const origBm = modal.querySelector('#reader-bm-btn, .reader-bm-btn, [id*="bookmark"]');
           if (origBm) origBm.click();
         };
-        document.getElementById('v61-bot-open').onclick = () => {
+        document.getElementById('v62-bot-open').onclick = () => {
           const origLink = modal.querySelector('#reader-orig-link, a[target="_blank"]');
           if (origLink && origLink.href) window.open(origLink.href, '_blank', 'noopener');
         };
-        document.getElementById('v61-bot-close').onclick = () => {
+        document.getElementById('v62-bot-close').onclick = () => {
           if (typeof closeReaderModal === 'function') closeReaderModal();
           else {
             const cBtn = modal.querySelector('.close-btn, #reader-close, [onclick*="close"]');
@@ -2138,7 +2132,7 @@
         };
       }
 
-      const metaEl = document.getElementById('v61-read-time');
+      const metaEl = document.getElementById('v62-read-time');
       if (metaEl && metaEl.textContent !== readLabel) metaEl.textContent = readLabel;
     }
 
@@ -2189,7 +2183,7 @@
 
     // F) Sicheres Textknoten-Highlighting (TreeWalker)
     function unwrapHighlights(root){
-      root.querySelectorAll('mark.v61-hl').forEach(m => {
+      root.querySelectorAll('mark.v62-hl').forEach(m => {
         const p = m.parentNode;
         if (!p) return;
         p.replaceChild(document.createTextNode(m.textContent || ''), m);
@@ -2223,7 +2217,7 @@
           if (!frag) frag = document.createDocumentFragment();
           if (bestIdx > pos) frag.appendChild(document.createTextNode(text.slice(pos, bestIdx)));
           const mark = document.createElement('mark');
-          mark.className = 'v61-hl';
+          mark.className = 'v62-hl';
           mark.textContent = text.slice(bestIdx, bestIdx + bestLen);
           frag.appendChild(mark);
           pos = bestIdx + bestLen;
@@ -2242,10 +2236,10 @@
 
     function updateHighlightUI(){
       const cnt = getHighlightTerms().length;
-      const pill = document.getElementById('v61-hl-pill');
+      const pill = document.getElementById('v62-hl-pill');
       if (pill) pill.textContent = cnt > 0 ? `${cnt} aktiv` : 'Aus';
-      const dBtn = document.getElementById('v61-desk-hl');
-      const dLbl = document.getElementById('v61-desk-hl-lbl');
+      const dBtn = document.getElementById('v62-desk-hl');
+      const dLbl = document.getElementById('v62-desk-hl-lbl');
       if (dBtn) {
         dBtn.classList.toggle('active', cnt > 0);
         dBtn.title = cnt > 0 ? `Schlagwörter (${cnt} aktiv)` : 'Schlagwörter hervorheben';
@@ -2257,11 +2251,11 @@
       const raw = (localStorage.getItem('hub_highlights') || '').trim();
       const lowerTerms = getHighlightTerms().map(s => s.toLowerCase());
       document.querySelectorAll('.feed-card h3, .feed-card .card-title, .feed-card a.title').forEach(el => {
-        if (forceReset) { unwrapHighlights(el); delete el.dataset.v61Hl; }
-        if (!lowerTerms.length || el.dataset.v61Hl === raw) return;
+        if (forceReset) { unwrapHighlights(el); delete el.dataset.v62Hl; }
+        if (!lowerTerms.length || el.dataset.v62Hl === raw) return;
         unwrapHighlights(el);
         highlightElement(el, lowerTerms);
-        el.dataset.v61Hl = raw;
+        el.dataset.v62Hl = raw;
       });
       updateHighlightUI();
     }
@@ -2270,8 +2264,8 @@
     function optimizeImages(){
       const imgs = document.querySelectorAll('.feed-card img');
       imgs.forEach((img, idx) => {
-        if (img.dataset.v61Img) return;
-        img.dataset.v61Img = '1';
+        if (img.dataset.v62Img) return;
+        img.dataset.v62Img = '1';
         img.decoding = 'async';
         if (idx < 4) {
           img.removeAttribute('loading');
@@ -2293,15 +2287,15 @@
         else c.classList.add('read');
       });
 
-      const oldToast = document.getElementById('v61-undo-toast');
+      const oldToast = document.getElementById('v62-undo-toast');
       if (oldToast) oldToast.remove();
       const toast = document.createElement('div');
-      toast.id = 'v61-undo-toast';
-      toast.innerHTML = `<span>${cards.length} als gelesen markiert</span><button id="v61-undo-btn">Rückgängig</button>`;
+      toast.id = 'v62-undo-toast';
+      toast.innerHTML = `<span>${cards.length} als gelesen markiert</span><button id="v62-undo-btn">Rückgängig</button>`;
       document.body.appendChild(toast);
 
       const timer = setTimeout(() => toast.remove(), 5000);
-      document.getElementById('v61-undo-btn').onclick = () => {
+      document.getElementById('v62-undo-btn').onclick = () => {
         clearTimeout(timer);
         if (prevRaw === null) localStorage.removeItem(readKey);
         else localStorage.setItem(readKey, prevRaw);
@@ -2312,9 +2306,10 @@
     }
 
     // I) Responsive Navigation:
+    //    - Erste Zeile (Titel, Untertitel, Hamburger) bleibt auf Mobil & Desktop sichtbar
+    //    - Buttons mit Zahlen bleiben direkt neben der Suchleiste (Mobil & Desktop)
     //    - Alter 2-Optionen-Design-Button wird überall entfernt
-    //    - Mobil (<=768px): oben links Hamburger + Suchleiste, unten rechts alle Tools im FAB (ohne Hamburger)
-    //    - Desktop (>=769px): alle Aktionen & Tools sauber neben der Suchleiste ohne Überlappung
+    //    - Übrige Aktionen + Ansicht & Tools: Mobil im FAB unten rechts, Desktop direkt rechts in der Suchzeile
     function findSearchInput(){
       const cands = Array.from(document.querySelectorAll('input[type="search"], input[type="text"], input:not([type])'));
       for (const inp of cands) {
@@ -2352,21 +2347,13 @@
       return false;
     }
 
-    function extractCounterText(btn){
-      const badge = btn.querySelector('span, .badge, .count, b');
-      if (badge) {
-        const t = (badge.textContent || '').trim();
-        if (t && t.length <= 5 && /^\d+$/.test(t) === false) {
-          // Nur Ziffern extrahieren, falls gemischt
-          const digits = t.split('').filter(ch => ch >= '0' && ch <= '9').join('');
-          if (digits) return digits;
-        } else if (t) {
-          return t;
-        }
-      }
+    function hasCounterNumber(btn){
+      if (btn.querySelector('.count, .badge, [id*="count"], [id*="cnt"]')) return true;
       const raw = (btn.textContent || '').trim();
-      const digits = raw.split('').filter(ch => ch >= '0' && ch <= '9').join('');
-      return digits && digits.length <= 4 ? digits : '';
+      for (let i = 0; i < raw.length; i++) {
+        if (raw[i] >= '0' && raw[i] <= '9') return true;
+      }
+      return false;
     }
 
     function inferActionMeta(btn){
@@ -2412,16 +2399,16 @@
     }
 
     function mountResponsiveMenus(){
-      if (document.getElementById('v61-fab-wrap')) return;
+      if (document.getElementById('v62-fab-wrap')) return;
 
       const sInp = findSearchInput();
       const titleEl = document.getElementById('current-title');
 
-      // 1. searchBox (direkt um das Eingabefeld) und searchRow (komplette Filter-Zeile inkl. aller Aktions-Buttons) sauber trennen
+      // 1. searchBox (um das Eingabefeld) und searchRow (komplette Filter-Zeile) sauber ermitteln
       let searchBox = sInp ? sInp.parentElement : null;
       let searchRow = searchBox;
       if (sInp) {
-        sInp.classList.add('v61-search-inp');
+        sInp.classList.add('v62-search-inp');
         let cur = sInp.parentElement;
         while (cur && cur !== document.body && !cur.classList.contains('main')) {
           if (cur.querySelector('.feed-card, #feed-container, .feed-grid, .cards-grid')) break;
@@ -2429,116 +2416,52 @@
           searchRow = cur;
           cur = cur.parentElement;
         }
-        if (searchBox && searchBox !== searchRow) searchBox.classList.add('v61-search-box');
-        if (searchRow) searchRow.classList.add('v61-search-row');
+        if (searchBox && searchBox !== searchRow) searchBox.classList.add('v62-search-box');
+        if (searchRow) searchRow.classList.add('v62-search-row');
       }
 
-      // 2. Obere Titel-Zeile finden (auf Mobil ausblenden, da Hamburger + Suchleiste in 1 Zeile stehen)
-      const mobileHideEls = [];
-      let headerContainer = null;
-      if (titleEl) {
-        let rowCand = titleEl;
-        while (rowCand.parentElement && rowCand.parentElement !== document.body && (!searchRow || !rowCand.parentElement.contains(searchRow))) {
-          rowCand = rowCand.parentElement;
-        }
-        if (searchRow && rowCand && rowCand !== searchRow && !rowCand.contains(searchRow)) {
-          mobileHideEls.push(rowCand);
-          headerContainer = rowCand.parentElement;
-        }
-      }
-      const headerEl = document.querySelector('header, .header, .topbar, .top-bar');
-      if (headerEl && searchRow && !headerEl.contains(searchRow) && !mobileHideEls.includes(headerEl)) {
-        mobileHideEls.push(headerEl);
-      }
-
-      // 3. Alle Buttons im oberen Bereich sammeln (searchRow + headerContainer + headerEl)
+      // 2. Buttons in der Suchzeile einsammeln (erste Zeile mit Titel/Untertitel/Hamburger bleibt unberührt)
       const topBtns = [];
-      const addBtnsFrom = (root) => {
-        if (!root) return;
-        root.querySelectorAll('button').forEach(b => {
+      if (searchRow) {
+        searchRow.querySelectorAll('button').forEach(b => {
           if (b.closest('.feed-card, #reader-modal, .reader-modal, #sidebar, .sidebar, aside, #drawer, .drawer')) return;
           if (!topBtns.includes(b)) topBtns.push(b);
         });
-      };
-      addBtnsFrom(searchRow);
-      mobileHideEls.forEach(addBtnsFrom);
-      addBtnsFrom(headerContainer);
-      addBtnsFrom(headerEl);
+      }
 
-      // Zusätzlich global nach vergessenen 2-Optionen-Theme-Buttons außerhalb von Modals suchen
+      // Alten 2-Optionen-Theme-Button global ausblenden (außerhalb von Modals)
       document.querySelectorAll('button').forEach(b => {
-        if (b.id && b.id.startsWith('v61-')) return;
+        if (b.id && b.id.startsWith('v62-')) return;
         if (b.closest('.feed-card, #reader-modal, .reader-modal')) return;
         if (isThemeBtn(b)) b.style.setProperty('display', 'none', 'important');
       });
 
-      const hamburgerBtn =
-        topBtns.find(b => isHamburgerBtn(b)) ||
-        document.querySelector('#menu-btn, .menu-btn, .hamburger, [onclick*="Sidebar"], [onclick*="sidebar"], [onclick*="Drawer"], [onclick*="drawer"]');
-
-      // Mobil-Ausblendung der oberen Titel-Zeile
-      const mobMq = window.matchMedia('(max-width: 768px)');
-      const syncMobileVisibility = () => {
-        const isMob = mobMq.matches;
-        mobileHideEls.forEach(el => {
-          if (isMob) el.style.setProperty('display', 'none', 'important');
-          else el.style.removeProperty('display');
-        });
-      };
-      syncMobileVisibility();
-      mobMq.addEventListener('change', syncMobileVisibility);
-
-      // Mobiles Hamburger-Icon oben links direkt neben der Suchleiste
-      if (hamburgerBtn && searchRow && !document.getElementById('v61-mob-menu-btn')) {
-        const mobMenuBtn = document.createElement('button');
-        mobMenuBtn.id = 'v61-mob-menu-btn';
-        mobMenuBtn.type = 'button';
-        mobMenuBtn.title = 'Feeds & Kategorien';
-        mobMenuBtn.textContent = '☰';
-        mobMenuBtn.onclick = () => hamburgerBtn.click();
-        searchRow.insertBefore(mobMenuBtn, searchRow.firstChild);
-      }
-
-      // 4. FAB-Menü (Mobil) & Desktop-Leiste aufbauen
+      // 3. FAB-Menü (Mobil) & Desktop-Leiste aufbauen
       const backdrop = document.createElement('div');
-      backdrop.id = 'v61-fab-backdrop';
+      backdrop.id = 'v62-fab-backdrop';
 
       const wrap = document.createElement('div');
-      wrap.id = 'v61-fab-wrap';
+      wrap.id = 'v62-fab-wrap';
 
       const menu = document.createElement('div');
-      menu.id = 'v61-fab-menu';
-
-      const statusLine = document.createElement('div');
-      statusLine.id = 'v61-menu-status';
-      menu.appendChild(statusLine);
+      menu.id = 'v62-fab-menu';
 
       const fab = document.createElement('button');
-      fab.id = 'v61-fab-btn';
+      fab.id = 'v62-fab-btn';
       fab.type = 'button';
       fab.title = 'Aktionen & Ansicht';
       fab.textContent = '⚙️';
 
       const deskBar = document.createElement('div');
-      deskBar.id = 'v61-desktop-bar';
+      deskBar.id = 'v62-desktop-bar';
 
       const proxyPairs = [];
 
       const syncProxyStates = () => {
-        if (titleEl) {
-          const txt = (titleEl.textContent || '').trim();
-          statusLine.textContent = txt || 'News-Hub';
-          statusLine.style.display = txt ? 'block' : 'none';
-        }
         proxyPairs.forEach(({orig, mobItem, deskBtn}) => {
           const act = orig.classList.contains('active') || orig.getAttribute('aria-pressed') === 'true';
           if (mobItem) mobItem.classList.toggle('active', act);
           if (deskBtn) deskBtn.classList.toggle('active', act);
-          const numTxt = extractCounterText(orig);
-          const mobPill = mobItem && mobItem.querySelector('.v61-menu-pill');
-          if (mobPill && numTxt) mobPill.textContent = numTxt;
-          const deskCnt = deskBtn && deskBtn.querySelector('.v61-desk-cnt');
-          if (deskCnt && numTxt) deskCnt.textContent = numTxt;
         });
       };
 
@@ -2562,23 +2485,23 @@
       function makeMobItem(ico, label, pillText, id, onClick){
         const b = document.createElement('button');
         b.type = 'button';
-        b.className = 'v61-menu-item';
+        b.className = 'v62-menu-item';
         if (id) b.id = id;
         const sIco = document.createElement('span');
-        sIco.className = 'v61-menu-ico';
-        if (id === 'v61-theme-cycle') sIco.id = 'v61-theme-ico';
+        sIco.className = 'v62-menu-ico';
+        if (id === 'v62-theme-cycle') sIco.id = 'v62-theme-ico';
         sIco.textContent = ico;
         const sLbl = document.createElement('span');
-        sLbl.className = 'v61-menu-lbl';
+        sLbl.className = 'v62-menu-lbl';
         sLbl.textContent = label;
         b.appendChild(sIco);
         b.appendChild(sLbl);
         if (pillText !== null) {
           const sPill = document.createElement('span');
-          sPill.className = 'v61-menu-pill';
-          if (id === 'v61-theme-cycle') sPill.id = 'v61-theme-pill';
-          if (id === 'v61-compact-toggle') sPill.id = 'v61-compact-pill';
-          if (id === 'v61-hl-edit') sPill.id = 'v61-hl-pill';
+          sPill.className = 'v62-menu-pill';
+          if (id === 'v62-theme-cycle') sPill.id = 'v62-theme-pill';
+          if (id === 'v62-compact-toggle') sPill.id = 'v62-compact-pill';
+          if (id === 'v62-hl-edit') sPill.id = 'v62-hl-pill';
           sPill.textContent = pillText;
           b.appendChild(sPill);
         }
@@ -2586,50 +2509,45 @@
         return b;
       }
 
-      function makeDeskBtn(ico, shortLabel, title, id, countText, onClick){
+      function makeDeskBtn(ico, shortLabel, title, id, onClick){
         const b = document.createElement('button');
         b.type = 'button';
-        b.className = 'v61-desk-btn';
+        b.className = 'v62-desk-btn';
         if (id) b.id = id;
         b.title = title;
         const sIco = document.createElement('span');
-        sIco.className = 'v61-desk-ico';
-        if (id === 'v61-desk-theme') sIco.id = 'v61-desk-theme-ico';
+        sIco.className = 'v62-desk-ico';
+        if (id === 'v62-desk-theme') sIco.id = 'v62-desk-theme-ico';
         sIco.textContent = ico;
         const sLbl = document.createElement('span');
-        sLbl.className = 'v61-desk-lbl';
-        if (id === 'v61-desk-theme') sLbl.id = 'v61-desk-theme-lbl';
-        if (id === 'v61-desk-hl') sLbl.id = 'v61-desk-hl-lbl';
+        sLbl.className = 'v62-desk-lbl';
+        if (id === 'v62-desk-theme') sLbl.id = 'v62-desk-theme-lbl';
+        if (id === 'v62-desk-hl') sLbl.id = 'v62-desk-hl-lbl';
         sLbl.textContent = shortLabel;
         b.appendChild(sIco);
         b.appendChild(sLbl);
-        if (countText) {
-          const sCnt = document.createElement('span');
-          sCnt.className = 'v61-desk-cnt';
-          sCnt.textContent = countText;
-          b.appendChild(sCnt);
-        }
         b.onclick = onClick;
         return b;
       }
 
-      // Sektion 1: Aktionen (ohne Hamburger im FAB!)
+      // Sektion 1: Aktionen (ohne Zähler-Buttons – die bleiben direkt neben der Suchleiste)
       const secAct = document.createElement('div');
-      secAct.className = 'v61-menu-sec';
+      secAct.className = 'v62-menu-sec';
       secAct.textContent = 'Aktionen';
       menu.appendChild(secAct);
 
-      menu.appendChild(makeMobItem('✓✓', 'Alle gelesen', null, 'v61-readall-item', () => {
+      menu.appendChild(makeMobItem('✓✓', 'Alle gelesen', null, 'v62-readall-item', () => {
         closeMenu();
         markAllVisibleRead();
       }));
-      deskBar.appendChild(makeDeskBtn('✓✓', 'Gelesen', 'Alle sichtbaren als gelesen markieren', 'v61-desk-readall', '', markAllVisibleRead));
+      deskBar.appendChild(makeDeskBtn('✓✓', 'Gelesen', 'Alle sichtbaren als gelesen markieren', 'v62-desk-readall', markAllVisibleRead));
 
       const hiddenOrigParents = new Set();
       topBtns.forEach(orig => {
-        if (orig === hamburgerBtn) return;
-        if (orig.id && orig.id.startsWith('v61-')) return;
+        if (orig.id && orig.id.startsWith('v62-')) return;
+        if (isHamburgerBtn(orig)) return;
         if (isFilterModeBtn(orig, sInp)) return;
+        if (hasCounterNumber(orig)) return; // Zähler-Buttons bleiben rechts neben der Suchleiste!
         if (isThemeBtn(orig)) {
           orig.style.setProperty('display', 'none', 'important');
           if (orig.parentElement && orig.parentElement !== searchRow) hiddenOrigParents.add(orig.parentElement);
@@ -2638,14 +2556,13 @@
         if (getComputedStyle(orig).display === 'none') return;
 
         const meta = inferActionMeta(orig);
-        const cntTxt = extractCounterText(orig);
         const triggerOrig = (fromMob) => {
           if (fromMob) closeMenu();
           orig.click();
           setTimeout(syncProxyStates, 80);
         };
-        const mobItem = makeMobItem(meta.ico, meta.label, cntTxt || null, null, () => triggerOrig(true));
-        const deskBtn = makeDeskBtn(meta.ico, meta.shortLabel, meta.label, null, cntTxt, () => triggerOrig(false));
+        const mobItem = makeMobItem(meta.ico, meta.label, null, null, () => triggerOrig(true));
+        const deskBtn = makeDeskBtn(meta.ico, meta.shortLabel, meta.label, null, () => triggerOrig(false));
         proxyPairs.push({orig, mobItem, deskBtn});
         menu.appendChild(mobItem);
         deskBar.appendChild(deskBtn);
@@ -2655,25 +2572,23 @@
         }
       });
 
-      // Leere Alt-Container (die nur ausgeblendete Buttons enthielten) ebenfalls ausblenden
       hiddenOrigParents.forEach(p => {
         if (sInp && p.contains(sInp)) return;
-        if (hamburgerBtn && p.contains(hamburgerBtn)) return;
         const anyVisible = Array.from(p.children).some(ch => getComputedStyle(ch).display !== 'none');
         if (!anyVisible) p.style.setProperty('display', 'none', 'important');
       });
 
       // Trennlinie + Sektion 2: Ansicht & Tools
       const sep = document.createElement('div');
-      sep.className = 'v61-menu-sep';
+      sep.className = 'v62-menu-sep';
       menu.appendChild(sep);
 
       const dSep = document.createElement('span');
-      dSep.className = 'v61-desk-sep';
+      dSep.className = 'v62-desk-sep';
       deskBar.appendChild(dSep);
 
       const secView = document.createElement('div');
-      secView.className = 'v61-menu-sec';
+      secView.className = 'v62-menu-sec';
       secView.textContent = 'Ansicht & Tools';
       menu.appendChild(secView);
 
@@ -2683,22 +2598,22 @@
       };
       const curMode = getThemeMode();
       const tm = THEME_META[curMode] || THEME_META.system;
-      menu.appendChild(makeMobItem(tm.ico, 'Design', tm.pill, 'v61-theme-cycle', cycleTheme));
-      deskBar.appendChild(makeDeskBtn(tm.ico, tm.pill, 'Design: ' + tm.pill + ' (klicken zum Wechseln)', 'v61-desk-theme', '', cycleTheme));
+      menu.appendChild(makeMobItem(tm.ico, 'Design', tm.pill, 'v62-theme-cycle', cycleTheme));
+      deskBar.appendChild(makeDeskBtn(tm.ico, tm.pill, 'Design: ' + tm.pill + ' (klicken zum Wechseln)', 'v62-desk-theme', cycleTheme));
 
-      const compactOn = document.body.classList.contains('v61-compact');
+      const compactOn = document.body.classList.contains('v62-compact');
       let compactMobItem = null;
       let compactDeskBtn = null;
       const toggleCompact = () => {
-        const on = document.body.classList.toggle('v61-compact');
-        localStorage.setItem('v61_compact', on ? '1' : '0');
+        const on = document.body.classList.toggle('v62-compact');
+        localStorage.setItem('v62_compact', on ? '1' : '0');
         if (compactMobItem) compactMobItem.classList.toggle('active', on);
         if (compactDeskBtn) compactDeskBtn.classList.toggle('active', on);
-        const p = document.getElementById('v61-compact-pill');
+        const p = document.getElementById('v62-compact-pill');
         if (p) p.textContent = on ? 'An' : 'Aus';
       };
-      compactMobItem = makeMobItem('☰', 'Kompaktliste', compactOn ? 'An' : 'Aus', 'v61-compact-toggle', toggleCompact);
-      compactDeskBtn = makeDeskBtn('☰', 'Kompakt', 'Kompaktliste umschalten', 'v61-desk-compact', '', toggleCompact);
+      compactMobItem = makeMobItem('☰', 'Kompaktliste', compactOn ? 'An' : 'Aus', 'v62-compact-toggle', toggleCompact);
+      compactDeskBtn = makeDeskBtn('☰', 'Kompakt', 'Kompaktliste umschalten', 'v62-desk-compact', toggleCompact);
       if (compactOn) {
         compactMobItem.classList.add('active');
         compactDeskBtn.classList.add('active');
@@ -2715,10 +2630,11 @@
           applyHighlights(true);
         }
       };
-      menu.appendChild(makeMobItem('🏷️', 'Schlagwörter', 'Aus', 'v61-hl-edit', () => editHighlights(true)));
-      deskBar.appendChild(makeDeskBtn('🏷️', 'Tags', 'Schlagwörter hervorheben', 'v61-desk-hl', '', () => editHighlights(false)));
+      menu.appendChild(makeMobItem('🏷️', 'Schlagwörter', 'Aus', 'v62-hl-edit', () => editHighlights(true)));
+      deskBar.appendChild(makeDeskBtn('🏷️', 'Tags', 'Schlagwörter hervorheben', 'v62-desk-hl', () => editHighlights(false)));
 
-      // Desktop-Leiste direkt an die äußere Filterzeile hängen
+      // Desktop-Leiste direkt ans Ende der Filterzeile hängen
+      const headerEl = document.querySelector('header, .header, .topbar, .top-bar');
       if (searchRow) searchRow.appendChild(deskBar);
       else if (headerEl) headerEl.appendChild(deskBar);
 
@@ -2728,9 +2644,6 @@
       document.body.appendChild(wrap);
       updateHighlightUI();
       syncProxyStates();
-
-      // Zähler (z. B. Lesezeichen/Ungelesen) aktuell halten
-      setInterval(syncProxyStates, 2500);
 
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && wrap.classList.contains('open')) closeMenu();
@@ -2742,10 +2655,10 @@
     function focusCard(delta){
       const cards = Array.from(document.querySelectorAll('.feed-card')).filter(c => c.offsetParent !== null);
       if (!cards.length) return;
-      cards.forEach(c => c.classList.remove('v61-kbd-focus'));
+      cards.forEach(c => c.classList.remove('v62-kbd-focus'));
       kbdIdx = Math.max(0, Math.min(cards.length - 1, kbdIdx + delta));
       const c = cards[kbdIdx];
-      c.classList.add('v61-kbd-focus');
+      c.classList.add('v62-kbd-focus');
       c.scrollIntoView({block: 'nearest', behavior: 'smooth'});
     }
 
@@ -2757,7 +2670,7 @@
 
       if (modalOpen) {
         if (e.key === 'Escape') {
-          const c = document.getElementById('v61-bot-close');
+          const c = document.getElementById('v62-bot-close');
           if (c) c.click();
         } else if (e.key === '+' || e.key === '=') {
           applyFontSize(fontSize + 2);
@@ -2770,15 +2683,15 @@
       if (e.key === 'j' || e.key === 'J') focusCard(1);
       else if (e.key === 'k' || e.key === 'K') focusCard(-1);
       else if (e.key === 'Enter' && kbdIdx >= 0) {
-        const c = document.querySelector('.feed-card.v61-kbd-focus');
+        const c = document.querySelector('.feed-card.v62-kbd-focus');
         const btn = c && (c.querySelector('.reader-btn') || c.querySelector('a'));
         if (btn) { e.preventDefault(); btn.click(); }
       } else if ((e.key === 'm' || e.key === 'M') && kbdIdx >= 0) {
-        const c = document.querySelector('.feed-card.v61-kbd-focus');
+        const c = document.querySelector('.feed-card.v62-kbd-focus');
         const btn = c && c.querySelector('.read-btn, [title*="gelesen"], [onclick*="Read"]');
         if (btn) btn.click();
       } else if ((e.key === 'b' || e.key === 'B') && kbdIdx >= 0) {
-        const c = document.querySelector('.feed-card.v61-kbd-focus');
+        const c = document.querySelector('.feed-card.v62-kbd-focus');
         const btn = c && c.querySelector('.bm-btn, .bookmark-btn, [title*="Merken"], [onclick*="Bookmark"]');
         if (btn) btn.click();
       }
@@ -2789,8 +2702,8 @@
 
       // Suchfeld-Debounce (150ms)
       const sInp = findSearchInput();
-      if (sInp && typeof sInp.oninput === 'function' && !sInp.dataset.v61Deb) {
-        sInp.dataset.v61Deb = '1';
+      if (sInp && typeof sInp.oninput === 'function' && !sInp.dataset.v62Deb) {
+        sInp.dataset.v62Deb = '1';
         const origFn = sInp.oninput;
         let sTimer = null;
         sInp.oninput = function(ev){
