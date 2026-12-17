@@ -860,8 +860,8 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
       .v63-search-row{display:flex!important;align-items:center!important;gap:6px!important;width:100%!important;flex-wrap:nowrap!important}
       .v63-search-box{display:flex!important;align-items:center!important;flex:1 1 0!important;min-width:0!important}
       .v63-search-inp{flex:1 1 auto!important;width:100%!important;min-width:0!important}
-      /* Toast- & Action-Popups sauber ÜBER das Zahnrad setzen, damit nichts überlagert */
-      #toast,.toast,.toast-msg,#status-toast,#action-toast,#workflow-toast,[id*="toast"],[class*="toast"]{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;z-index:2000!important}
+      /* Toast- & Action-Popups links auf gleicher Höhe wie das Zahnrad (ohne Überlagerung) */
+      #toast,.toast,.toast-msg,#status-toast,#action-toast,#workflow-toast,[id*="toast"],[class*="toast"],#v63-undo-toast{bottom:calc(16px + env(safe-area-inset-bottom,0px))!important;left:16px!important;right:auto!important;transform:none!important;width:auto!important;max-width:calc(100vw - 92px)!important;box-sizing:border-box!important;z-index:2000!important}
     }
 
     #v63-fab-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.34);backdrop-filter:blur(2px);z-index:900}
@@ -1332,7 +1332,7 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
 
           if('caches' in window){
             const imgUrls = liveArticles.map(a => a.image).filter(Boolean).slice(0, 120);
-            caches.open('news-hub-v64').then(async cache => {
+            caches.open('news-hub-v65').then(async cache => {
               for(const u of imgUrls){
                 try {
                   const match = await cache.match(u, {ignoreSearch: true});
@@ -3290,19 +3290,25 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
       document.body.appendChild(wrap);
       updateHighlightUI();
       syncProxyStates();
-
-      // Dynamisch erzeugte fixe Bottom-Popups (z. B. Action-Status-Popup) auf Mobil über dem Zahnrad halten
+      // Dynamisch erzeugte fixe Bottom-Popups (z. B. "Starte Build") links auf Höhe des Zahnrads halten
       const liftMobilePopups = () => {
         if (window.innerWidth > 768) return;
         document.querySelectorAll('body > div').forEach(el => {
-          if (!el.id || !el.id.startsWith('v63-')) {
-            const cs = getComputedStyle(el);
-            if (cs.position === 'fixed' && cs.display !== 'none') {
-              const bot = parseFloat(cs.bottom);
-              const rect = el.getBoundingClientRect();
-              if (!isNaN(bot) && bot >= 0 && bot < 68 && rect.height > 16 && rect.height < 180) {
-                el.style.setProperty('bottom', 'calc(76px + env(safe-area-inset-bottom, 0px))', 'important');
-              }
+          if (el.id && el.id.startsWith('v63-')) return;
+          if (el.dataset.v65Pos === '1') return;
+          const cs = getComputedStyle(el);
+          if (cs.position === 'fixed' && cs.display !== 'none') {
+            const bot = parseFloat(cs.bottom);
+            const rect = el.getBoundingClientRect();
+            if (!isNaN(bot) && bot >= 0 && bot < 90 && rect.height > 16 && rect.height < 180) {
+              el.dataset.v65Pos = '1';
+              el.style.setProperty('bottom', 'calc(16px + env(safe-area-inset-bottom, 0px))', 'important');
+              el.style.setProperty('left', '16px', 'important');
+              el.style.setProperty('right', 'auto', 'important');
+              el.style.setProperty('transform', 'none', 'important');
+              el.style.setProperty('width', 'auto', 'important');
+              el.style.setProperty('max-width', 'calc(100vw - 92px)', 'important');
+              el.style.setProperty('box-sizing', 'border-box', 'important');
             }
           }
         });
@@ -3425,7 +3431,7 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
 </html>
 """
 
-SW_SCRIPT = """const CACHE_NAME = 'news-hub-v64';
+SW_SCRIPT = """const CACHE_NAME = 'news-hub-v65';
 const ASSETS = ['./manifest.json', 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap', 'https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => (k !== CACHE_NAME && k !== 'news-hub-imgs-v63')).map(k => caches.delete(k))))); self.clients.claim(); });
