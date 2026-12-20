@@ -3,3 +3,4 @@ google-genai
 pydantic
 requests
 cryptography
+curl_cffi
