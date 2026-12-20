@@ -1477,19 +1477,43 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
     }
     /* === News-Hub v68 M3E CSS End === */
 
-  
-    /* === News-Hub v70 Icons CSS Start === */
+    /* === News-Hub v72 Icons CSS Start === */
     .v70-svg{
       display:block;
       width:18px;
       height:18px;
       flex-shrink:0;
     }
-    .v63-desk-ico,.v63-menu-ico{
+    .v63-desk-ico,.v63-menu-ico,.v72-ico{
       display:inline-flex!important;
       align-items:center;
       justify-content:center;
+      vertical-align:middle;
       line-height:1!important;
+      flex-shrink:0;
+    }
+    .v72-ico .v70-svg{
+      width:17px;
+      height:17px;
+    }
+    .v63-search-row button{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:5px;
+    }
+    .v63-search-row button .v72-ico .v70-svg{
+      width:18px;
+      height:18px;
+    }
+    .feed-card .v72-ico .v70-svg{
+      width:16px;
+      height:16px;
+    }
+    .active .v72-ico-bookmark .v70-svg,
+    .bookmarked .v72-ico-bookmark .v70-svg,
+    .saved .v72-ico-bookmark .v70-svg{
+      fill:currentColor;
     }
     @media (min-width: 769px){
       .v63-desk-btn{
@@ -1502,13 +1526,13 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
         height:18px;
       }
       .v63-search-row button:not(.v63-desk-btn){
-        font-size:14.5px!important;
+        font-size:14px!important;
         min-height:32px;
       }
     }
     @media (max-width: 768px){
       .v63-search-row button{
-        font-size:15px!important;
+        font-size:14.5px!important;
       }
     }
     #v63-fab-btn .v70-svg{
@@ -1532,7 +1556,7 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
       width:14px!important;
       height:14px!important;
     }
-    /* === News-Hub v70 Icons CSS End === */
+    /* === News-Hub v72 Icons CSS End === */
 
   </style>
 </head>
@@ -1954,7 +1978,7 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
 
           if('caches' in window){
             const imgUrls = liveArticles.map(a => a.image).filter(Boolean).slice(0, 120);
-            caches.open('news-hub-v70').then(async cache => {
+            caches.open('news-hub-v72').then(async cache => {
               for(const u of imgUrls){
                 try {
                   const match = await cache.match(u, {ignoreSearch: true});
@@ -4156,8 +4180,7 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
   })();
   /* === News-Hub v68 M3E JS End === */
 
-
-  /* === News-Hub v70 Icons JS Start === */
+  /* === News-Hub v72 Icons JS Start === */
   (function(){
     const SVG_HEAD = '<svg class="v70-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
     const SVG_TAIL = '</svg>';
@@ -4169,6 +4192,7 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
       sync:     '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
       unread:   '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
       bookmark: '<path d="m19 21-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
+      reader:   '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
       ban:      '<circle cx="12" cy="12" r="9"/><path d="m4.9 4.9 14.2 14.2"/>',
       image:    '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>',
       setup:    '<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="var(--card)"/><circle cx="15" cy="12" r="2" fill="var(--card)"/><circle cx="10" cy="18" r="2" fill="var(--card)"/>',
@@ -4186,6 +4210,32 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
       sepia:    '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>'
     };
 
+    const INLINE_EMOJI_MAP = [
+      ['👁️', 'unread'],
+      ['👁',   'unread'],
+      ['👀',   'unread'],
+      ['📌',   'bookmark'],
+      ['🔖',   'bookmark'],
+      ['⭐',   'bookmark'],
+      ['★',    'bookmark'],
+      ['☆',    'bookmark'],
+      ['📖',   'reader'],
+      ['📘',   'reader'],
+      ['📗',   'reader'],
+      ['📕',   'reader'],
+      ['📙',   'reader']
+    ];
+
+    const INLINE_SEL = [
+      '.v63-search-row button',
+      'header button, .header button, .topbar button, .top-bar button',
+      '.feed-card button',
+      '.feed-card [class*="reader"], .feed-card [class*="read-btn"], .feed-card [class*="bm"], .feed-card [class*="bookmark"], .feed-card [class*="later"]',
+      '.feed-card [onclick*="reader"], .feed-card [onclick*="Reader"], .feed-card [onclick*="bookmark"], .feed-card [onclick*="Bookmark"], .feed-card [onclick*="Read"]',
+      '.feed-card [title*="Lesemodus"], .feed-card [title*="lesemodus"], .feed-card [title*="Reader"], .feed-card [title*="Später"], .feed-card [title*="Merken"], .feed-card [title*="gelesen"]',
+      '#reader-modal button, .reader-modal button'
+    ].join(',');
+
     function mapEmojiToKey(txt){
       const t = (txt || '').trim();
       if (!t) return null;
@@ -4193,8 +4243,9 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
       if (t === '✓✓') return 'checkall';
       if (t.includes('💾') || t.includes('⬇')) return 'offline';
       if (t.includes('☁')) return 'sync';
-      if (t.includes('👁')) return 'unread';
-      if (t.includes('📌') || t.includes('⭐') || t.includes('🔖')) return 'bookmark';
+      if (t.includes('👁') || t.includes('👀')) return 'unread';
+      if (t.includes('📌') || t.includes('⭐') || t.includes('🔖') || t.includes('★') || t.includes('☆')) return 'bookmark';
+      if (t.includes('📖') || t.includes('📘') || t.includes('📗') || t.includes('📕') || t.includes('📙')) return 'reader';
       if (t.includes('🚫') || t.includes('🔇')) return 'ban';
       if (t.includes('🖼')) return 'image';
       if (t.includes('🔧')) return 'setup';
@@ -4222,6 +4273,55 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
       el.dataset.v70Icon = key;
     }
 
+    function replaceInlineEmojis(root){
+      if (!root) return;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+      const nodes = [];
+      let n;
+      while ((n = walker.nextNode())) {
+        if (!n.nodeValue || !n.parentNode) continue;
+        if (n.parentNode.closest && n.parentNode.closest('svg, .v72-ico')) continue;
+        for (let i = 0; i < INLINE_EMOJI_MAP.length; i++) {
+          if (n.nodeValue.indexOf(INLINE_EMOJI_MAP[i][0]) !== -1) {
+            nodes.push(n);
+            break;
+          }
+        }
+      }
+      nodes.forEach(node => {
+        const text = node.nodeValue;
+        let pos = 0;
+        let frag = null;
+        while (pos < text.length) {
+          let bestIdx = -1;
+          let bestEmoji = '';
+          let bestKey = '';
+          for (let i = 0; i < INLINE_EMOJI_MAP.length; i++) {
+            const em = INLINE_EMOJI_MAP[i][0];
+            const idx = text.indexOf(em, pos);
+            if (idx !== -1 && (bestIdx === -1 || idx < bestIdx || (idx === bestIdx && em.length > bestEmoji.length))) {
+              bestIdx = idx;
+              bestEmoji = em;
+              bestKey = INLINE_EMOJI_MAP[i][1];
+            }
+          }
+          if (bestIdx === -1) break;
+          if (!frag) frag = document.createDocumentFragment();
+          if (bestIdx > pos) frag.appendChild(document.createTextNode(text.slice(pos, bestIdx)));
+          const span = document.createElement('span');
+          span.className = 'v72-ico v72-ico-' + bestKey;
+          span.setAttribute('aria-hidden', 'true');
+          span.innerHTML = SVG_HEAD + ICONS[bestKey] + SVG_TAIL;
+          frag.appendChild(span);
+          pos = bestIdx + bestEmoji.length;
+        }
+        if (frag) {
+          if (pos < text.length) frag.appendChild(document.createTextNode(text.slice(pos)));
+          node.parentNode.replaceChild(frag, node);
+        }
+      });
+    }
+
     function upgradeAll(){
       document.querySelectorAll('.v63-desk-ico, .v63-menu-ico').forEach(upgradeEl);
       upgradeEl(document.getElementById('v63-fab-btn'));
@@ -4231,6 +4331,7 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
       upgradeEl(document.getElementById('v63-bot-bm'));
       upgradeEl(document.getElementById('v63-bot-open'));
       upgradeEl(document.getElementById('v63-bot-close'));
+      document.querySelectorAll(INLINE_SEL).forEach(replaceInlineEmojis);
     }
 
     const onReady = (fn) => {
@@ -4241,35 +4342,37 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
     onReady(() => {
       upgradeAll();
       setTimeout(upgradeAll, 200);
-      setTimeout(upgradeAll, 600);
+      setTimeout(upgradeAll, 700);
 
       let t = null;
       const sched = () => {
         clearTimeout(t);
-        t = setTimeout(upgradeAll, 20);
+        t = setTimeout(upgradeAll, 25);
       };
 
       const targets = [
+        document.querySelector('.v63-search-row'),
         document.getElementById('v63-desktop-bar'),
         document.getElementById('v63-fab-wrap'),
+        document.querySelector('.main') || document.getElementById('feed-container') || document.querySelector('.feed-grid'),
         document.getElementById('reader-modal') || document.querySelector('.reader-modal')
       ].filter(Boolean);
 
-      targets.forEach(node => {
+      Array.from(new Set(targets)).forEach(node => {
         new MutationObserver(sched).observe(node, {childList: true, subtree: true, characterData: true});
       });
 
-      document.addEventListener('click', () => setTimeout(upgradeAll, 30));
+      document.addEventListener('click', () => setTimeout(upgradeAll, 40));
     });
   })();
-  /* === News-Hub v70 Icons JS End === */
+  /* === News-Hub v72 Icons JS End === */
 
 </script>
 </body>
 </html>
 """
 
-SW_SCRIPT = """const CACHE_NAME = 'news-hub-v70';
+SW_SCRIPT = """const CACHE_NAME = 'news-hub-v72';
 const ASSETS = ['./manifest.json', 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap', 'https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => (k !== CACHE_NAME && k !== 'news-hub-imgs-v63')).map(k => caches.delete(k))))); self.clients.claim(); });
