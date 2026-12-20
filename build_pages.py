@@ -25,6 +25,210 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util import Retry
 
+# === News-Hub Feed Resilience v69 Start ===
+def _install_v69_feed_resilience():
+    import io
+    import time
+    import urllib.error
+    import urllib.parse
+    import urllib.request
+    from email.message import Message
+
+    try:
+        import requests as _std_requests
+    except ImportError:
+        _std_requests = None
+
+    try:
+        from curl_cffi import requests as _cffi_requests
+    except ImportError:
+        _cffi_requests = None
+
+    _RETRY_CODES = {500, 502, 503, 504, 520, 521, 522, 523, 524}
+    _FALLBACK_CODES = {403, 429} | _RETRY_CODES
+    _SKIP_HOSTS = ("news.google.com", "api.github.com", "raw.githubusercontent.com")
+    _UA = (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+    )
+
+    _orig_urlopen = urllib.request.urlopen
+    _orig_session_req = (
+        _std_requests.Session.request if _std_requests is not None else None
+    )
+
+    def _should_skip(url):
+        if not isinstance(url, str) or not url.startswith(("http://", "https://")):
+            return True
+        host = (urllib.parse.urlparse(url).hostname or "").lower()
+        return any(host == h or host.endswith("." + h) for h in _SKIP_HOSTS)
+
+    def _is_feed_url(url):
+        low = url.lower()
+        return any(k in low for k in ("rss", "feed", "atom", ".xml", "rdf"))
+
+    def _base_domain(url):
+        host = (urllib.parse.urlparse(url).hostname or "").lower().strip(".")
+        parts = host.split(".")
+        if len(parts) >= 3 and ".".join(parts[-2:]) in ("co.uk", "org.uk", "com.au"):
+            return ".".join(parts[-3:])
+        return ".".join(parts[-2:]) if len(parts) >= 2 else host
+
+    def _gnews_url(url):
+        dom = _base_domain(url)
+        q = urllib.parse.quote_plus(f"site:{dom} when:2d")
+        if dom.endswith((".de", ".at", ".ch")) or dom == "faz.net":
+            return f"https://news.google.com/rss/search?q={q}&hl=de&gl=DE&ceid=DE:de", dom
+        return f"https://news.google.com/rss/search?q={q}&hl=en-US&gl=US&ceid=US:en", dom
+
+    def _try_fallbacks(url, reason):
+        # Stufe 2: curl_cffi mit Chrome-TLS-Fingerprint
+        if _cffi_requests is not None:
+            for imp in ("chrome124", "chrome"):
+                try:
+                    r = _cffi_requests.get(
+                        url,
+                        impersonate=imp,
+                        timeout=18,
+                        headers={"Accept": "application/rss+xml, application/xml, text/xml, */*"},
+                    )
+                    if r.status_code == 200 and r.content:
+                        ctype = r.headers.get("content-type", "application/xml; charset=utf-8")
+                        print(f"🛡️ [v69] {url} ({reason}) -> curl_cffi ({imp}) OK")
+                        return (200, r.content, ctype)
+                except Exception:
+                    pass
+
+        # Stufe 3: Google-News-RSS-Fallback (nur für Feed-URLs)
+        if _is_feed_url(url):
+            gn_url, dom = _gnews_url(url)
+            try:
+                req = urllib.request.Request(gn_url, headers={"User-Agent": _UA})
+                with _orig_urlopen(req, timeout=15) as gr:
+                    data = gr.read()
+                    if data:
+                        print(f"🛡️ [v69] {url} ({reason}) -> Google-News-Fallback ({dom}) OK")
+                        return (200, data, "application/rss+xml; charset=utf-8")
+            except Exception as ge:
+                print(f"⚠️ [v69] Google-News-Fallback für {dom} fehlgeschlagen: {ge}")
+        return None
+
+    if _std_requests is not None and _orig_session_req is not None:
+        def _make_req_resp(url, status, content, ctype):
+            resp = _std_requests.Response()
+            resp.status_code = status
+            resp.url = url
+            resp._content = content
+            resp.headers["Content-Type"] = ctype
+            resp.encoding = "utf-8"
+            return resp
+
+        def _patched_session_request(self, method, url, *args, **kwargs):
+            if str(method).upper() != "GET" or _should_skip(url):
+                return _orig_session_req(self, method, url, *args, **kwargs)
+
+            last_exc = None
+            resp = None
+            try:
+                resp = _orig_session_req(self, method, url, *args, **kwargs)
+                if resp.status_code not in _FALLBACK_CODES:
+                    return resp
+            except _std_requests.exceptions.RequestException as e:
+                last_exc = e
+
+            # Stufe 1: 1x Retry bei 5xx/Timeout
+            need_retry = last_exc is not None or (resp is not None and resp.status_code in _RETRY_CODES)
+            if need_retry:
+                time.sleep(1.5)
+                retry_kw = dict(kwargs)
+                cur_to = retry_kw.get("timeout", 10)
+                if isinstance(cur_to, (int, float)):
+                    retry_kw["timeout"] = max(cur_to, 18)
+                try:
+                    resp = _orig_session_req(self, method, url, *args, **retry_kw)
+                    last_exc = None
+                    if resp.status_code not in _FALLBACK_CODES:
+                        print(f"🛡️ [v69] {url} -> Retry OK ({resp.status_code})")
+                        return resp
+                except _std_requests.exceptions.RequestException as e:
+                    last_exc = e
+
+            reason = f"HTTP {resp.status_code}" if resp is not None else type(last_exc).__name__
+            fb = _try_fallbacks(url, reason)
+            if fb is not None:
+                return _make_req_resp(url, *fb)
+            if last_exc is not None:
+                raise last_exc
+            return resp
+
+        _std_requests.Session.request = _patched_session_request
+
+    class _V69UrllibResp(io.BytesIO):
+        def __init__(self, url, status, content, ctype):
+            super().__init__(content)
+            self.url = url
+            self.status = status
+            self.code = status
+            self.headers = Message()
+            self.headers["Content-Type"] = ctype
+
+        def geturl(self):
+            return self.url
+
+        def getcode(self):
+            return self.status
+
+        def info(self):
+            return self.headers
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            self.close()
+
+    def _patched_urlopen(url_or_req, data=None, timeout=15, *args, **kwargs):
+        url = url_or_req.full_url if hasattr(url_or_req, "full_url") else str(url_or_req)
+        method = url_or_req.get_method() if hasattr(url_or_req, "get_method") else ("POST" if data is not None else "GET")
+        if str(method).upper() != "GET" or _should_skip(url):
+            return _orig_urlopen(url_or_req, data=data, timeout=timeout, *args, **kwargs)
+
+        try:
+            return _orig_urlopen(url_or_req, data=data, timeout=timeout, *args, **kwargs)
+        except urllib.error.HTTPError as e:
+            if e.code not in _FALLBACK_CODES:
+                raise
+            if e.code in _RETRY_CODES:
+                time.sleep(1.5)
+                try:
+                    r = _orig_urlopen(url_or_req, data=data, timeout=max(timeout or 15, 18), *args, **kwargs)
+                    print(f"🛡️ [v69] {url} -> Retry OK")
+                    return r
+                except Exception:
+                    pass
+            fb = _try_fallbacks(url, f"HTTP {e.code}")
+            if fb is not None:
+                return _V69UrllibResp(url, *fb)
+            raise
+        except (urllib.error.URLError, TimeoutError, OSError) as e:
+            time.sleep(1.5)
+            try:
+                r = _orig_urlopen(url_or_req, data=data, timeout=max(timeout or 15, 18), *args, **kwargs)
+                print(f"🛡️ [v69] {url} -> Retry OK")
+                return r
+            except Exception:
+                pass
+            fb = _try_fallbacks(url, type(e).__name__)
+            if fb is not None:
+                return _V69UrllibResp(url, *fb)
+            raise
+
+    urllib.request.urlopen = _patched_urlopen
+
+_install_v69_feed_resilience()
+# === News-Hub Feed Resilience v69 End ===
+
+
 # --- Konfiguration ---
 DEFAULT_PRIO = 1
 MAX_RETENTION_HOURS, MAX_DEDUP_HOURS = 48, 20
