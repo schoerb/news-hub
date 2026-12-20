@@ -25,8 +25,8 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util import Retry
 
-# === News-Hub Feed Resilience v69 Start ===
-def _install_v69_feed_resilience():
+# === News-Hub Feed Resilience v71 Start ===
+def _install_v71_feed_resilience():
     import io
     import time
     import urllib.error
@@ -45,7 +45,7 @@ def _install_v69_feed_resilience():
         _cffi_requests = None
 
     _RETRY_CODES = {500, 502, 503, 504, 520, 521, 522, 523, 524}
-    _FALLBACK_CODES = {403, 429} | _RETRY_CODES
+    _FALLBACK_CODES = {301, 302, 303, 307, 308, 403, 406, 429, 451} | _RETRY_CODES
     _SKIP_HOSTS = ("news.google.com", "api.github.com", "raw.githubusercontent.com")
     _UA = (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -67,6 +67,12 @@ def _install_v69_feed_resilience():
         low = url.lower()
         return any(k in low for k in ("rss", "feed", "atom", ".xml", "rdf"))
 
+    def _is_valid_feed_bytes(data):
+        if not data:
+            return False
+        head = data[:2048].lstrip().lower()
+        return any(tok in head for tok in (b"<rss", b"<feed", b"<rdf", b"<?xml", b"<channel"))
+
     def _base_domain(url):
         host = (urllib.parse.urlparse(url).hostname or "").lower().strip(".")
         parts = host.split(".")
@@ -82,7 +88,9 @@ def _install_v69_feed_resilience():
         return f"https://news.google.com/rss/search?q={q}&hl=en-US&gl=US&ceid=US:en", dom
 
     def _try_fallbacks(url, reason):
-        # Stufe 2: curl_cffi mit Chrome-TLS-Fingerprint
+        is_feed = _is_feed_url(url)
+
+        # Stufe 2: curl_cffi mit Chrome-TLS-Fingerprint (inkl. Redirect-Auflösung + XML-Check)
         if _cffi_requests is not None:
             for imp in ("chrome124", "chrome"):
                 try:
@@ -90,27 +98,29 @@ def _install_v69_feed_resilience():
                         url,
                         impersonate=imp,
                         timeout=18,
+                        allow_redirects=True,
                         headers={"Accept": "application/rss+xml, application/xml, text/xml, */*"},
                     )
                     if r.status_code == 200 and r.content:
-                        ctype = r.headers.get("content-type", "application/xml; charset=utf-8")
-                        print(f"🛡️ [v69] {url} ({reason}) -> curl_cffi ({imp}) OK")
-                        return (200, r.content, ctype)
+                        if (not is_feed) or _is_valid_feed_bytes(r.content):
+                            ctype = r.headers.get("content-type", "application/xml; charset=utf-8")
+                            print(f"🛡️ [v71] {url} ({reason}) -> curl_cffi ({imp}) OK")
+                            return (200, r.content, ctype)
                 except Exception:
                     pass
 
         # Stufe 3: Google-News-RSS-Fallback (nur für Feed-URLs)
-        if _is_feed_url(url):
+        if is_feed:
             gn_url, dom = _gnews_url(url)
             try:
                 req = urllib.request.Request(gn_url, headers={"User-Agent": _UA})
                 with _orig_urlopen(req, timeout=15) as gr:
                     data = gr.read()
-                    if data:
-                        print(f"🛡️ [v69] {url} ({reason}) -> Google-News-Fallback ({dom}) OK")
+                    if data and _is_valid_feed_bytes(data):
+                        print(f"🛡️ [v71] {url} ({reason}) -> Google-News-Fallback ({dom}) OK")
                         return (200, data, "application/rss+xml; charset=utf-8")
             except Exception as ge:
-                print(f"⚠️ [v69] Google-News-Fallback für {dom} fehlgeschlagen: {ge}")
+                print(f"⚠️ [v71] Google-News-Fallback für {dom} fehlgeschlagen: {ge}")
         return None
 
     if _std_requests is not None and _orig_session_req is not None:
@@ -127,11 +137,15 @@ def _install_v69_feed_resilience():
             if str(method).upper() != "GET" or _should_skip(url):
                 return _orig_session_req(self, method, url, *args, **kwargs)
 
+            is_feed = _is_feed_url(url)
             last_exc = None
             resp = None
+            bad_xml = False
             try:
                 resp = _orig_session_req(self, method, url, *args, **kwargs)
-                if resp.status_code not in _FALLBACK_CODES:
+                if resp.status_code == 200 and is_feed and not _is_valid_feed_bytes(resp.content):
+                    bad_xml = True
+                elif resp.status_code not in _FALLBACK_CODES:
                     return resp
             except _std_requests.exceptions.RequestException as e:
                 last_exc = e
@@ -147,13 +161,21 @@ def _install_v69_feed_resilience():
                 try:
                     resp = _orig_session_req(self, method, url, *args, **retry_kw)
                     last_exc = None
-                    if resp.status_code not in _FALLBACK_CODES:
-                        print(f"🛡️ [v69] {url} -> Retry OK ({resp.status_code})")
+                    if resp.status_code == 200 and is_feed and not _is_valid_feed_bytes(resp.content):
+                        bad_xml = True
+                    elif resp.status_code not in _FALLBACK_CODES:
+                        print(f"🛡️ [v71] {url} -> Retry OK ({resp.status_code})")
                         return resp
                 except _std_requests.exceptions.RequestException as e:
                     last_exc = e
 
-            reason = f"HTTP {resp.status_code}" if resp is not None else type(last_exc).__name__
+            if bad_xml:
+                reason = "Non-XML/HTML response"
+            elif resp is not None:
+                reason = f"HTTP {resp.status_code}"
+            else:
+                reason = type(last_exc).__name__
+
             fb = _try_fallbacks(url, reason)
             if fb is not None:
                 return _make_req_resp(url, *fb)
@@ -163,7 +185,7 @@ def _install_v69_feed_resilience():
 
         _std_requests.Session.request = _patched_session_request
 
-    class _V69UrllibResp(io.BytesIO):
+    class _V71UrllibResp(io.BytesIO):
         def __init__(self, url, status, content, ctype):
             super().__init__(content)
             self.url = url
@@ -193,8 +215,24 @@ def _install_v69_feed_resilience():
         if str(method).upper() != "GET" or _should_skip(url):
             return _orig_urlopen(url_or_req, data=data, timeout=timeout, *args, **kwargs)
 
+        is_feed = _is_feed_url(url)
         try:
-            return _orig_urlopen(url_or_req, data=data, timeout=timeout, *args, **kwargs)
+            res = _orig_urlopen(url_or_req, data=data, timeout=timeout, *args, **kwargs)
+            status = getattr(res, "status", getattr(res, "code", 200))
+            if status in _FALLBACK_CODES:
+                fb = _try_fallbacks(url, f"HTTP {status}")
+                if fb is not None:
+                    return _V71UrllibResp(url, *fb)
+                return res
+            if is_feed:
+                body = res.read()
+                ctype = res.headers.get("Content-Type", "application/xml; charset=utf-8") if hasattr(res, "headers") else "application/xml; charset=utf-8"
+                if not _is_valid_feed_bytes(body):
+                    fb = _try_fallbacks(url, "Non-XML/HTML response")
+                    if fb is not None:
+                        return _V71UrllibResp(url, *fb)
+                return _V71UrllibResp(res.geturl() if hasattr(res, "geturl") else url, status, body, ctype)
+            return res
         except urllib.error.HTTPError as e:
             if e.code not in _FALLBACK_CODES:
                 raise
@@ -202,31 +240,33 @@ def _install_v69_feed_resilience():
                 time.sleep(1.5)
                 try:
                     r = _orig_urlopen(url_or_req, data=data, timeout=max(timeout or 15, 18), *args, **kwargs)
-                    print(f"🛡️ [v69] {url} -> Retry OK")
+                    print(f"🛡️ [v71] {url} -> Retry OK")
                     return r
                 except Exception:
                     pass
             fb = _try_fallbacks(url, f"HTTP {e.code}")
             if fb is not None:
-                return _V69UrllibResp(url, *fb)
+                return _V71UrllibResp(url, *fb)
             raise
         except (urllib.error.URLError, TimeoutError, OSError) as e:
             time.sleep(1.5)
             try:
                 r = _orig_urlopen(url_or_req, data=data, timeout=max(timeout or 15, 18), *args, **kwargs)
-                print(f"🛡️ [v69] {url} -> Retry OK")
+                print(f"🛡️ [v71] {url} -> Retry OK")
                 return r
             except Exception:
                 pass
             fb = _try_fallbacks(url, type(e).__name__)
             if fb is not None:
-                return _V69UrllibResp(url, *fb)
+                return _V71UrllibResp(url, *fb)
             raise
 
     urllib.request.urlopen = _patched_urlopen
 
-_install_v69_feed_resilience()
-# === News-Hub Feed Resilience v69 End ===
+_install_v71_feed_resilience()
+# === News-Hub Feed Resilience v71 End ===
+
+
 
 
 # --- Konfiguration ---
