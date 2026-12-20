@@ -587,7 +587,7 @@
     }
     /* === News-Hub v68 M3E CSS End === */
 
-    /* === News-Hub v72 Icons CSS Start === */
+    /* === News-Hub v73 Icons CSS Start === */
     .v70-svg{
       display:block;
       width:18px;
@@ -598,13 +598,13 @@
       display:inline-flex!important;
       align-items:center;
       justify-content:center;
-      vertical-align:middle;
+      vertical-align:-0.18em;
       line-height:1!important;
       flex-shrink:0;
     }
     .v72-ico .v70-svg{
-      width:17px;
-      height:17px;
+      width:16px;
+      height:16px;
     }
     .v63-search-row button{
       display:inline-flex;
@@ -625,6 +625,38 @@
     .saved .v72-ico-bookmark .v70-svg{
       fill:currentColor;
     }
+
+    /* Farbakzente & Spinner für Status-/Build-Icons */
+    .v72-ico-ok{color:#22c55e}
+    .v72-ico-err{color:#ef4444}
+    .v72-ico-warn{color:#f59e0b}
+    .v72-ico-bolt{color:var(--accent,#3b82f6)}
+    .v72-ico-rocket{color:var(--accent,#3b82f6)}
+    .v72-ico-spin .v70-svg{
+      color:var(--accent,#3b82f6);
+      animation:v73spin .85s linear infinite;
+    }
+    @keyframes v73spin{
+      from{transform:rotate(0deg)}
+      to{transform:rotate(360deg)}
+    }
+
+    /* Scharfe CSS-Statuspunkte statt Ampel-Emojis */
+    .v73-dot{
+      display:inline-block;
+      width:9px;
+      height:9px;
+      border-radius:50%;
+      vertical-align:middle;
+      margin-right:2px;
+      flex-shrink:0;
+    }
+    .v73-dot-green{background:#22c55e;box-shadow:0 0 6px rgba(34,197,94,0.45)}
+    .v73-dot-yellow{background:#eab308;box-shadow:0 0 6px rgba(234,179,8,0.45)}
+    .v73-dot-orange{background:#f97316;box-shadow:0 0 6px rgba(249,115,22,0.45)}
+    .v73-dot-red{background:#ef4444;box-shadow:0 0 6px rgba(239,68,68,0.45)}
+    .v73-dot-gray{background:#94a3b8}
+
     @media (min-width: 769px){
       .v63-desk-btn{
         height:32px!important;
@@ -662,11 +694,28 @@
       height:18px;
       margin:0 auto;
     }
+    #v63-read-time .v72-ico .v70-svg{
+      width:14px;
+      height:14px;
+      margin-right:3px;
+    }
+    #v66-accent-row .v66-acc-lbl{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+    }
+    #v66-accent-row .v72-ico .v70-svg{
+      width:18px;
+      height:18px;
+    }
     .v66-dot-swatch{
       width:14px!important;
       height:14px!important;
     }
-    /* === News-Hub v72 Icons CSS End === */
+    @media (prefers-reduced-motion:reduce){
+      .v72-ico-spin .v70-svg{animation:none!important}
+    }
+    /* === News-Hub v73 Icons CSS End === */
 
   </style>
 </head>
@@ -771,7 +820,7 @@
   </main>
   <script>
     window.IS_ARCHIVE = true;
-    const configuredSources = ["ComputerBase", "OMG! Ubuntu!", "9to5Google", "Topthemen - SZ.de", "WinFuture News", "GoogleWatchBlog", "mobiFlip", "Android Headlines", "Android Police", "teltarif.de", "Düsseldorf | RP ONLINE", "Caschys Blog", "Notebookcheck.com", "Deskmodder.de", "heise online News", "Android Authority", "XDA", "Travel-Dealz.de", "SmartDroid.de", "Aktuell - FAZ.NET", "Android Sage", "9to5Linux"], feedHealth = [{"title": "ComputerBase", "status": "ok", "code": 200}, {"title": "OMG! Ubuntu!", "status": "ok", "code": 200}, {"title": "9to5Google", "status": "ok", "code": 200}, {"title": "Topthemen - SZ.de", "status": "ok", "code": 200}, {"title": "WinFuture News", "status": "ok", "code": 200}, {"title": "GoogleWatchBlog", "status": "ok", "code": 200}, {"title": "mobiFlip", "status": "ok", "code": 200}, {"title": "Android Headlines", "status": "ok", "code": 200}, {"title": "Android Police", "status": "ok", "code": 200}, {"title": "teltarif.de", "status": "ok", "code": 200}, {"title": "Düsseldorf | RP ONLINE", "status": "ok", "code": 200}, {"title": "Caschys Blog", "status": "ok", "code": 200}, {"title": "Notebookcheck.com", "status": "ok", "code": 200}, {"title": "Deskmodder.de", "status": "ok", "code": 200}, {"title": "heise online News", "status": "ok", "code": 200}, {"title": "Android Authority", "status": "ok", "code": 200}, {"title": "XDA", "status": "ok", "code": 200}, {"title": "Travel-Dealz.de", "status": "ok", "code": 200}, {"title": "SmartDroid.de", "status": "ok", "code": 200}, {"title": "Aktuell - FAZ.NET", "status": "ok", "code": 200}, {"title": "Android Sage", "status": "ok", "code": 200}, {"title": "9to5Linux", "status": "ok", "code": 200}], buildTime = "20.12.2026 22:48";
+    const configuredSources = ["ComputerBase", "OMG! Ubuntu!", "9to5Google", "Topthemen - SZ.de", "WinFuture News", "GoogleWatchBlog", "mobiFlip", "Android Headlines", "Android Police", "teltarif.de", "Düsseldorf | RP ONLINE", "Caschys Blog", "Notebookcheck.com", "Deskmodder.de", "heise online News", "Android Authority", "XDA", "Travel-Dealz.de", "SmartDroid.de", "Aktuell - FAZ.NET", "Android Sage", "9to5Linux"], feedHealth = [{"title": "ComputerBase", "status": "ok", "code": 200}, {"title": "OMG! Ubuntu!", "status": "ok", "code": 200}, {"title": "9to5Google", "status": "ok", "code": 200}, {"title": "Topthemen - SZ.de", "status": "ok", "code": 200}, {"title": "WinFuture News", "status": "ok", "code": 200}, {"title": "GoogleWatchBlog", "status": "ok", "code": 200}, {"title": "mobiFlip", "status": "ok", "code": 200}, {"title": "Android Headlines", "status": "ok", "code": 200}, {"title": "Android Police", "status": "ok", "code": 200}, {"title": "teltarif.de", "status": "ok", "code": 200}, {"title": "Düsseldorf | RP ONLINE", "status": "ok", "code": 200}, {"title": "Caschys Blog", "status": "ok", "code": 200}, {"title": "Notebookcheck.com", "status": "ok", "code": 200}, {"title": "Deskmodder.de", "status": "ok", "code": 200}, {"title": "heise online News", "status": "ok", "code": 200}, {"title": "Android Authority", "status": "ok", "code": 200}, {"title": "XDA", "status": "ok", "code": 200}, {"title": "Travel-Dealz.de", "status": "ok", "code": 200}, {"title": "SmartDroid.de", "status": "ok", "code": 200}, {"title": "Aktuell - FAZ.NET", "status": "ok", "code": 200}, {"title": "Android Sage", "status": "ok", "code": 200}, {"title": "9to5Linux", "status": "ok", "code": 200}], buildTime = "20.12.2026 22:50";
     const SYNC_VAR_URL = "https://api.github.com/repos/schoerb/news-hub/actions/variables/NEWSHUB_SYNC";
     const SYNC_VARS_CREATE_URL = "https://api.github.com/repos/schoerb/news-hub/actions/variables";
     let rawData = "", globalArticles = [], liveArticles = [], offlineMap = {}, counts = {}, tagCounts = {}, activeSource = 'all', activeTag = '', searchQuery = localStorage.getItem('hub_search_q') || '', searchExcludeMode = localStorage.getItem('hub_search_ex') === 'true', onlySaved = false, onlyUnread = false, sortUnseenFirst = localStorage.getItem('sort_unseen') === 'true', kbIndex = -1, sTimer = null, toastTimer = null, pollInterval = null, syncPushTimer = null, isSyncing = false, lastFetchTs = Date.now();
@@ -1088,7 +1137,7 @@
 
           if('caches' in window){
             const imgUrls = liveArticles.map(a => a.image).filter(Boolean).slice(0, 120);
-            caches.open('news-hub-v72').then(async cache => {
+            caches.open('news-hub-v73').then(async cache => {
               for(const u of imgUrls){
                 try {
                   const match = await cache.match(u, {ignoreSearch: true});
@@ -3290,14 +3339,20 @@
   })();
   /* === News-Hub v68 M3E JS End === */
 
-  /* === News-Hub v72 Icons JS Start === */
+  /* === News-Hub v73 Icons JS Start === */
   (function(){
     const SVG_HEAD = '<svg class="v70-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
     const SVG_TAIL = '</svg>';
 
     const ICONS = {
       refresh:  '<path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/>',
+      spin:     '<path d="M21 12a9 9 0 1 1-6.219-8.56"/>',
       checkall: '<path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/>',
+      ok:       '<circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/>',
+      check:    '<path d="M20 6 9 17l-5-5"/>',
+      err:      '<circle cx="12" cy="12" r="9"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
+      warn:     '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+      rocket:   '<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09Z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2Z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>',
       offline:  '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
       sync:     '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
       unread:   '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
@@ -3306,8 +3361,18 @@
       ban:      '<circle cx="12" cy="12" r="9"/><path d="m4.9 4.9 14.2 14.2"/>',
       image:    '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>',
       setup:    '<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="var(--card)"/><circle cx="15" cy="12" r="2" fill="var(--card)"/><circle cx="10" cy="18" r="2" fill="var(--card)"/>',
+      menu:     '<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>',
       compact:  '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/>',
       tag:      '<path d="M12 2H2v10l9.29 9.29a2.4 2.4 0 0 0 3.42 0l6.58-6.58a2.4 2.4 0 0 0 0-3.42L12 2Z"/><circle cx="7" cy="7" r="1.2" fill="currentColor"/>',
+      palette:  '<circle cx="13.5" cy="6.5" r=".8" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".8" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".8" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".8" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2Z"/>',
+      radio:    '<path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/>',
+      clock:    '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+      bolt:     '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+      news:     '<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/>',
+      key:      '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>',
+      search:   '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+      trash:    '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+      info:     '<circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
       system:   '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>',
       light:    '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
       dark:     '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
@@ -3320,7 +3385,15 @@
       sepia:    '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>'
     };
 
-    const INLINE_EMOJI_MAP = [
+    const DOT_MAP = {
+      '🟢': 'green',
+      '🟡': 'yellow',
+      '🟠': 'orange',
+      '🔴': 'red',
+      '⚪': 'gray'
+    };
+
+    const CARD_EMOJI_MAP = [
       ['👁️', 'unread'],
       ['👁',   'unread'],
       ['👀',   'unread'],
@@ -3336,14 +3409,66 @@
       ['📙',   'reader']
     ];
 
-    const INLINE_SEL = [
-      '.v63-search-row button',
-      'header button, .header button, .topbar button, .top-bar button',
+    const UI_EMOJI_MAP = CARD_EMOJI_MAP.concat([
+      ['🚀',   'rocket'],
+      ['⏳',   'spin'],
+      ['⌛',   'spin'],
+      ['🔄',   'spin'],
+      ['✅',   'ok'],
+      ['✔️',   'check'],
+      ['✔',    'check'],
+      ['❌',   'err'],
+      ['⚠️',   'warn'],
+      ['⚠',    'warn'],
+      ['📡',   'radio'],
+      ['🎨',   'palette'],
+      ['⏱️',   'clock'],
+      ['⏱',    'clock'],
+      ['🕒',   'clock'],
+      ['⚡',   'bolt'],
+      ['📰',   'news'],
+      ['🗞️',   'news'],
+      ['💾',   'offline'],
+      ['📥',   'offline'],
+      ['📦',   'offline'],
+      ['☁️',   'sync'],
+      ['☁',    'sync'],
+      ['⚙️',   'gear'],
+      ['⚙',    'gear'],
+      ['🔧',   'setup'],
+      ['🔑',   'key'],
+      ['🔐',   'key'],
+      ['🔍',   'search'],
+      ['🔎',   'search'],
+      ['🗑️',   'trash'],
+      ['🗑',   'trash'],
+      ['ℹ️',   'info'],
+      ['ℹ',    'info'],
+      ['☰',    'menu'],
+      ['🟢',   'dot:green'],
+      ['🟡',   'dot:yellow'],
+      ['🟠',   'dot:orange'],
+      ['🔴',   'dot:red'],
+      ['⚪',   'dot:gray']
+    ]);
+
+    const CARD_ACTION_SEL = [
       '.feed-card button',
       '.feed-card [class*="reader"], .feed-card [class*="read-btn"], .feed-card [class*="bm"], .feed-card [class*="bookmark"], .feed-card [class*="later"]',
       '.feed-card [onclick*="reader"], .feed-card [onclick*="Reader"], .feed-card [onclick*="bookmark"], .feed-card [onclick*="Bookmark"], .feed-card [onclick*="Read"]',
-      '.feed-card [title*="Lesemodus"], .feed-card [title*="lesemodus"], .feed-card [title*="Reader"], .feed-card [title*="Später"], .feed-card [title*="Merken"], .feed-card [title*="gelesen"]',
-      '#reader-modal button, .reader-modal button'
+      '.feed-card [title*="Lesemodus"], .feed-card [title*="lesemodus"], .feed-card [title*="Reader"], .feed-card [title*="Später"], .feed-card [title*="Merken"], .feed-card [title*="gelesen"]'
+    ].join(',');
+
+    const UI_CHROME_SEL = [
+      '.v63-search-row',
+      '.v67-header-flex',
+      'header, .header, .topbar, .top-bar',
+      '#sidebar, .sidebar, aside, #drawer, .drawer, nav',
+      '#v66-accent-row .v66-acc-lbl',
+      '#v63-read-time',
+      '[id*="modal"], [class*="modal"]',
+      '[id*="toast"], [class*="toast"]',
+      '#v63-undo-toast'
     ].join(',');
 
     function mapEmojiToKey(txt){
@@ -3383,16 +3508,31 @@
       el.dataset.v70Icon = key;
     }
 
-    function replaceInlineEmojis(root){
+    function makeTokenEl(key){
+      if (key.startsWith('dot:')) {
+        const d = document.createElement('span');
+        d.className = 'v73-dot v73-dot-' + key.slice(4);
+        d.setAttribute('aria-hidden', 'true');
+        return d;
+      }
+      const span = document.createElement('span');
+      span.className = 'v72-ico v72-ico-' + key;
+      span.setAttribute('aria-hidden', 'true');
+      span.innerHTML = SVG_HEAD + ICONS[key] + SVG_TAIL;
+      return span;
+    }
+
+    function replaceInlineEmojis(root, emojiMap){
       if (!root) return;
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
       const nodes = [];
       let n;
       while ((n = walker.nextNode())) {
         if (!n.nodeValue || !n.parentNode) continue;
-        if (n.parentNode.closest && n.parentNode.closest('svg, .v72-ico')) continue;
-        for (let i = 0; i < INLINE_EMOJI_MAP.length; i++) {
-          if (n.nodeValue.indexOf(INLINE_EMOJI_MAP[i][0]) !== -1) {
+        const p = n.parentNode;
+        if (p.closest && p.closest('svg, .v72-ico, .v73-dot, #reader-body, .reader-body, .reader-content, #v63-desktop-bar, #v63-fab-btn, input, textarea, code, pre, script, style')) continue;
+        for (let i = 0; i < emojiMap.length; i++) {
+          if (n.nodeValue.indexOf(emojiMap[i][0]) !== -1) {
             nodes.push(n);
             break;
           }
@@ -3406,28 +3546,34 @@
           let bestIdx = -1;
           let bestEmoji = '';
           let bestKey = '';
-          for (let i = 0; i < INLINE_EMOJI_MAP.length; i++) {
-            const em = INLINE_EMOJI_MAP[i][0];
+          for (let i = 0; i < emojiMap.length; i++) {
+            const em = emojiMap[i][0];
             const idx = text.indexOf(em, pos);
             if (idx !== -1 && (bestIdx === -1 || idx < bestIdx || (idx === bestIdx && em.length > bestEmoji.length))) {
               bestIdx = idx;
               bestEmoji = em;
-              bestKey = INLINE_EMOJI_MAP[i][1];
+              bestKey = emojiMap[i][1];
             }
           }
           if (bestIdx === -1) break;
           if (!frag) frag = document.createDocumentFragment();
           if (bestIdx > pos) frag.appendChild(document.createTextNode(text.slice(pos, bestIdx)));
-          const span = document.createElement('span');
-          span.className = 'v72-ico v72-ico-' + bestKey;
-          span.setAttribute('aria-hidden', 'true');
-          span.innerHTML = SVG_HEAD + ICONS[bestKey] + SVG_TAIL;
-          frag.appendChild(span);
+          frag.appendChild(makeTokenEl(bestKey));
           pos = bestIdx + bestEmoji.length;
         }
         if (frag) {
           if (pos < text.length) frag.appendChild(document.createTextNode(text.slice(pos)));
           node.parentNode.replaceChild(frag, node);
+        }
+      });
+    }
+
+    function upgradeFixedPopups(){
+      document.querySelectorAll('body > div').forEach(el => {
+        if (el.id && el.id.startsWith('v63-fab')) return;
+        const cs = getComputedStyle(el);
+        if (cs.position === 'fixed' && cs.display !== 'none') {
+          replaceInlineEmojis(el, UI_EMOJI_MAP);
         }
       });
     }
@@ -3441,7 +3587,10 @@
       upgradeEl(document.getElementById('v63-bot-bm'));
       upgradeEl(document.getElementById('v63-bot-open'));
       upgradeEl(document.getElementById('v63-bot-close'));
-      document.querySelectorAll(INLINE_SEL).forEach(replaceInlineEmojis);
+
+      document.querySelectorAll(UI_CHROME_SEL).forEach(el => replaceInlineEmojis(el, UI_EMOJI_MAP));
+      document.querySelectorAll(CARD_ACTION_SEL).forEach(el => replaceInlineEmojis(el, CARD_EMOJI_MAP));
+      upgradeFixedPopups();
     }
 
     const onReady = (fn) => {
@@ -3457,25 +3606,19 @@
       let t = null;
       const sched = () => {
         clearTimeout(t);
-        t = setTimeout(upgradeAll, 25);
+        t = setTimeout(upgradeAll, 30);
       };
 
-      const targets = [
-        document.querySelector('.v63-search-row'),
-        document.getElementById('v63-desktop-bar'),
-        document.getElementById('v63-fab-wrap'),
-        document.querySelector('.main') || document.getElementById('feed-container') || document.querySelector('.feed-grid'),
-        document.getElementById('reader-modal') || document.querySelector('.reader-modal')
-      ].filter(Boolean);
-
-      Array.from(new Set(targets)).forEach(node => {
-        new MutationObserver(sched).observe(node, {childList: true, subtree: true, characterData: true});
+      new MutationObserver(sched).observe(document.body, {
+        childList: true,
+        subtree: true,
+        characterData: true
       });
 
-      document.addEventListener('click', () => setTimeout(upgradeAll, 40));
+      document.addEventListener('click', () => setTimeout(upgradeAll, 45));
     });
   })();
-  /* === News-Hub v72 Icons JS End === */
+  /* === News-Hub v73 Icons JS End === */
 
 </script>
 </body>
