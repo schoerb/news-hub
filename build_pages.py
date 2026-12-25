@@ -276,6 +276,7 @@ OFFLINE_RETENTION_HOURS = 48
 REMOTE_DATA_URL = "https://schoerb.github.io/news-hub/data.json"
 REMOTE_OFFLINE_URL = "https://schoerb.github.io/news-hub/offline.json"
 REMOTE_META_URL = "https://schoerb.github.io/news-hub/cache_meta.json"
+REMOTE_TRANS_URL = "https://schoerb.github.io/news-hub/translation_cache.json"
 BERLIN_TZ = zoneinfo.ZoneInfo("Europe/Berlin")
 DEDUP_RATIO = float(os.environ.get("DEDUP_RATIO", "0.82"))
 DEDUP_OVERLAP = float(os.environ.get("DEDUP_OVERLAP", "0.72"))
@@ -321,7 +322,7 @@ def clean_url(url: str) -> str:
         return ""
     p = urllib.parse.urlsplit(url)
     q = [(k, v) for k, v in urllib.parse.parse_qsl(p.query, keep_blank_values=True)
-         if not (k.startswith("utm_") or k in ("wt_mc", "fbclid", "ref", "source"))]
+         if not (k.startswith("utm_") or k in ("wt_mc", "fbclid", "gclid", "ocid", "mc_cid", "mc_eid", "ref", "source"))]
     return urllib.parse.urlunsplit((p.scheme, p.netloc, p.path, urllib.parse.urlencode(q), p.fragment))
 
 
@@ -700,18 +701,180 @@ def fetch_all_feeds(feeds, cache_meta):
     return all_items, new_meta, health
 
 
-# --- Präzise Deduplizierung ---
+# --- Präzise Deduplizierung (EN <-> DE) & API-Key-freie Übersetzung (v76) ---
+TITLE_PREFIX_RE = re.compile(
+    r"^\s*(?:\[[^\]]{2,24}\]\s*|(?:test|kurz notiert|bericht|report|review|hands-on|deal|anzeige|werbung|update|exklusiv|breaking|tipp|news)\s*[:\-–|]\s*)+",
+    re.I,
+)
+TEASER_BOILERPLATE_RE = re.compile(
+    r"(?:the post .*? appeared first on .*|der beitrag .*? erschien zuerst auf .*|weiterlesen(?:\s*[→»>…\.]+)?$|read more(?:\s*[→»>…\.]+)?$|mehr lesen(?:\s*[→»>…\.]+)?$|\[\s*(?:\.\.\.|…)\s*\]$)",
+    re.I,
+)
+EN_SOURCE_HINTS = (
+    "9to5google", "9to5linux", "9to5mac", "omg! ubuntu", "android headlines",
+    "android police", "android authority", "android sage", "xda", "the verge",
+    "ars technica", "techcrunch", "phoronix", "engadget", "wired",
+)
+EN_WORDS = {
+    "the", "and", "with", "for", "from", "that", "this", "your", "will", "have",
+    "into", "after", "now", "new", "gets", "launches", "brings", "how", "why",
+    "best", "here", "more", "than", "over", "about", "first", "update", "using",
+}
+DE_WORDS = {
+    "der", "die", "das", "und", "mit", "für", "von", "auf", "ist", "sind",
+    "wird", "werden", "nicht", "auch", "nach", "über", "bei", "aus", "ein",
+    "eine", "einen", "jetzt", "sofort", "neue", "neues", "neuen", "zeigt", "bringt",
+}
+
+
+def strip_title_prefix(title: str) -> str:
+    return TITLE_PREFIX_RE.sub("", title or "").strip() or (title or "")
+
+
+def clean_teaser(summary: str, title: str = "") -> str:
+    s = clean_text(summary)
+    if not s:
+        return ""
+    s = TEASER_BOILERPLATE_RE.sub("", s).strip(" -–—|•")
+    if title:
+        t_clean = clean_text(title)
+        if t_clean and s.lower().startswith(t_clean.lower()):
+            s = s[len(t_clean):].lstrip(" :–—-•.")
+    sents = re.split(r"(?<=[.!?])\s+", s)
+    out = ""
+    for sent in sents:
+        if not sent:
+            continue
+        if out and len(out) + len(sent) + 1 > 260:
+            break
+        out = (out + " " + sent).strip()
+        if len(out) >= 140:
+            break
+    if not out:
+        out = s[:250].rsplit(" ", 1)[0] + "…" if len(s) > 250 else s
+    return out.strip()
+
+
+def is_german_article(art: dict) -> bool:
+    src = (art.get("source") or "").lower()
+    link = (art.get("link") or "").lower()
+    if any(h in src for h in EN_SOURCE_HINTS):
+        return False
+    host = (urllib.parse.urlsplit(link).hostname or "").lower()
+    if host.endswith((".de", ".at", ".ch")) or host.endswith("faz.net"):
+        return True
+    txt = f"{art.get('orig_title') or art.get('title', '')} {art.get('summary', '')}"
+    if any(ch in txt for ch in "äöüÄÖÜß"):
+        return True
+    words = re.findall(r"[a-zA-Z]+", txt.lower())
+    de_hits = sum(1 for w in words if w in DE_WORDS)
+    en_hits = sum(1 for w in words if w in EN_WORDS)
+    return de_hits >= en_hits
+
+
+def load_translation_cache() -> dict:
+    for p in ("public/translation_cache.json", "translation_cache.json"):
+        if os.path.exists(p):
+            try:
+                data = json.load(open(p, "r", encoding="utf-8"))
+                if isinstance(data, dict):
+                    return data
+            except Exception:
+                pass
+    try:
+        r = session.get(REMOTE_TRANS_URL, timeout=(3.05, 4.0))
+        if r.ok:
+            data = r.json()
+            if isinstance(data, dict):
+                return data
+    except Exception:
+        pass
+    return {}
+
+
+def translate_text_free(text: str) -> str:
+    txt = clean_text(text)
+    if not txt:
+        return ""
+    try:
+        from deep_translator import GoogleTranslator
+        res = GoogleTranslator(source="auto", target="de").translate(txt[:450])
+        if res and res.strip():
+            return clean_text(res)
+    except Exception:
+        pass
+    try:
+        r = session.get(
+            "https://translate.googleapis.com/translate_a/single",
+            params={"client": "gtx", "sl": "auto", "tl": "de", "dt": "t", "q": txt[:450]},
+            timeout=(3.0, 5.0),
+        )
+        if r.ok:
+            parts = r.json()[0]
+            res = "".join(p[0] for p in parts if p and p[0])
+            if res.strip():
+                return clean_text(res)
+    except Exception:
+        pass
+    return txt
+
+
+def process_delta_free(items: list[dict], trans_cache: dict) -> list[dict]:
+    if not items:
+        return []
+
+    def _proc(art):
+        c = dict(art)
+        raw_title = clean_text(c.get("title", ""))
+        raw_sum = clean_teaser(c.get("summary", ""), raw_title)
+        c["title"] = raw_title
+        c["summary"] = raw_sum
+
+        if is_german_article(c):
+            return c
+
+        key = hashlib.sha1(f"{raw_title}||{raw_sum[:160]}".encode("utf-8")).hexdigest()[:16]
+        hit = trans_cache.get(key)
+        if isinstance(hit, dict) and hit.get("t"):
+            de_title = hit["t"]
+            de_sum = hit.get("s", raw_sum)
+        else:
+            de_title = translate_text_free(raw_title)
+            de_sum = translate_text_free(raw_sum) if raw_sum else ""
+            if de_title and de_title.lower() != raw_title.lower():
+                trans_cache[key] = {"t": de_title, "s": de_sum, "ts": int(time.time())}
+
+        if de_title and de_title.lower() != raw_title.lower():
+            c["orig_title"] = raw_title
+            c["title"] = de_title
+            c["translated"] = True
+        if de_sum:
+            c["summary"] = de_sum
+        return c
+
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        return list(ex.map(_proc, items))
+
+
 def extract_features(title: str):
-    words = re.sub(r"[^\w\s\.]", " ", title.lower()).split()
+    cleaned = strip_title_prefix(title)
+    words = re.sub(r"[^\w\s\.\-]", " ", cleaned.lower()).replace("-", " ").split()
     nums = {w.strip(".") for w in words if any(c.isdigit() for c in w) and len(w.strip(".")) >= 1}
-    kws = {w[:-2] if len(w) > 5 and w.endswith(("en", "er", "es", "ed")) else w
-           for w in words if w not in STOPWORDS and len(w) > 2 and w.strip(".") not in nums}
-    return kws, nums
+    kws = {
+        w[:-2] if len(w) > 5 and w.endswith(("en", "er", "es", "ed", "in", "ng")) else w
+        for w in words
+        if w not in STOPWORDS and len(w) > 2 and w.strip(".") not in nums
+    }
+    raw_tokens = re.findall(r"\b[A-ZÄÖÜ][A-Za-z0-9ÄÖÜäöüß]{2,}\b", cleaned)
+    entities = {t.lower() for t in raw_tokens if t.lower() not in STOPWORDS}
+    return kws, nums, entities
 
 
 def is_dup(t_a: str, t_b: str, feat_a, feat_b) -> bool:
-    kw_a, num_a = feat_a
-    kw_b, num_b = feat_b
+    kw_a, num_a = feat_a[0], feat_a[1]
+    kw_b, num_b = feat_b[0], feat_b[1]
+    ent_a = feat_a[2] if len(feat_a) > 2 else set()
+    ent_b = feat_b[2] if len(feat_b) > 2 else set()
 
     if num_a and num_b and not (num_a & num_b):
         return False
@@ -721,33 +884,63 @@ def is_dup(t_a: str, t_b: str, feat_a, feat_b) -> bool:
     effective_common = len(common_kws | sub)
     min_len = min(len(kw_a), len(kw_b))
 
+    # Entitäts- + Versions-/Modell-Matching (stark für EN <-> DE Tech-News)
+    common_ent = ent_a & ent_b
+    if (num_a & num_b) and len(common_ent) >= 1 and effective_common >= 2:
+        return True
+    if len(common_ent) >= 2 and effective_common >= 2 and min_len >= 2 and (effective_common / min_len) >= 0.55:
+        return True
+
     if min_len >= 3 and effective_common >= 3 and (effective_common / min_len) >= DEDUP_OVERLAP:
         return True
 
     if (num_a & num_b) and effective_common >= 3:
         return True
 
-    if effective_common >= 2 and (min(len(t_a), len(t_b)) / max(len(t_a), len(t_b)) >= 0.70):
-        clean_a = re.sub(r"[^\w\s]", "", t_a.lower())
-        clean_b = re.sub(r"[^\w\s]", "", t_b.lower())
+    ta = strip_title_prefix(t_a).lower()
+    tb = strip_title_prefix(t_b).lower()
+    if effective_common >= 2 and (min(len(ta), len(tb)) / max(len(ta), len(tb), 1) >= 0.68):
+        clean_a = re.sub(r"[^\w\s]", "", ta)
+        clean_b = re.sub(r"[^\w\s]", "", tb)
         return SequenceMatcher(None, clean_a, clean_b).quick_ratio() >= DEDUP_RATIO
 
     return False
 
 
 def consolidate_articles(articles: list[dict], allow_image_adopt: bool = True) -> list[dict]:
-    sorted_arts = sorted(articles, key=lambda x: x.get("priority", DEFAULT_PRIO), reverse=True)
+    # Priorität > deutsche Quelle > mit Bild > neuer Zeitstempel
+    sorted_arts = sorted(
+        articles,
+        key=lambda x: (
+            x.get("priority", DEFAULT_PRIO),
+            1 if (is_german_article(x) and not x.get("translated")) else 0,
+            1 if x.get("image") else 0,
+            x.get("_ts", 0),
+        ),
+        reverse=True,
+    )
     res, feats, max_diff = [], [], MAX_DEDUP_HOURS * 3600
 
     for item in sorted_arts:
-        feat = extract_features(item["title"])
+        feat_main = extract_features(item["title"])
+        feat_orig = extract_features(item["orig_title"]) if item.get("orig_title") else None
         ts = item.get("_ts", 0)
         match = None
         for i, ex in enumerate(res):
             ex_ts = ex.get("_ts", 0)
             if ts and ex_ts and abs(ts - ex_ts) > max_diff:
                 continue
-            if is_dup(item["title"], ex["title"], feat, feats[i]):
+            ex_feat_main, ex_feat_orig = feats[i]
+            if is_dup(item["title"], ex["title"], feat_main, ex_feat_main):
+                match = ex
+                break
+            if feat_orig and is_dup(item["orig_title"], ex["title"], feat_orig, ex_feat_main):
+                match = ex
+                break
+            if ex_feat_orig and is_dup(item["title"], ex["orig_title"], feat_main, ex_feat_orig):
+                match = ex
+                break
+            if feat_orig and ex_feat_orig and is_dup(item["orig_title"], ex["orig_title"], feat_orig, ex_feat_orig):
                 match = ex
                 break
 
@@ -781,78 +974,7 @@ def consolidate_articles(articles: list[dict], allow_image_adopt: bool = True) -
             c.setdefault("other_sources", [])
             c.setdefault("merged_details", [])
             res.append(c)
-            feats.append(feat)
-    return res
-
-
-# --- Gemini API ---
-class DeltaItem(BaseModel):
-    id: int
-    german_title: str = Field(description="Zwingend auf DEUTSCH übersetzen. Kein Clickbait.")
-    summary: str = Field(description="Genau 1 deutscher Satz mit **fett** hervorgehobenen Begriffen.")
-    use_image: bool = Field(default=True, description="False wenn image_url nach generischem Logo, Platzhalter, Podcast-Cover oder themenfremdem Bild aussieht.")
-
-
-class DeltaBatchResponse(BaseModel):
-    items: list[DeltaItem]
-
-
-def summarize_delta_with_gemini(items):
-    key = os.environ.get("GEMINI_API_KEY")
-    if not items or not key:
-        return []
-    client = genai.Client(api_key=key)
-
-    def _call(chunk):
-        payload = [{
-            "id": i,
-            "original_title": a["title"],
-            "source": a["source"],
-            "raw_text": a["summary"],
-            "image_url": (a["image"][-85:] if a.get("image") else None)
-        } for i, a in enumerate(chunk)]
-        prompt = (
-            "Chefredakteur Tech-News:\n"
-            "1. 'german_title': Auf Deutsch übersetzen (Kein Clickbait).\n"
-            "2. 'summary': Genau 1 deutscher Satz mit **fett**.\n"
-            "3. 'use_image': Prüfe 'image_url'. True bei echten Artikelbildern, Screenshots oder Produktfotos. "
-            "False wenn 'image_url' leer ist oder auf ein Standard-Logo, Kategorie-Symbol, Autoren-Porträt, Werbung oder themenfremdes Bild hindeutet.\n"
-            f"Artikel:\n{json.dumps(payload, ensure_ascii=False)}"
-        )
-        for attempt in range(3):
-            try:
-                res = client.models.generate_content(
-                    model="gemini-3.5-flash-lite" if attempt == 0 else "gemini-3.6-flash", contents=prompt,
-                    config=types.GenerateContentConfig(temperature=0.1, response_mime_type="application/json", response_schema=DeltaBatchResponse)
-                )
-                parsed = DeltaBatchResponse.model_validate_json(res.text)
-                out = []
-                for it in parsed.items:
-                    if 0 <= it.id < len(chunk):
-                        orig = chunk[it.id]
-                        keep_img = bool(orig.get("image") and it.use_image)
-                        out.append({
-                            "title": clean_text(it.german_title or orig["title"]),
-                            "link": orig["link"], "source": orig["source"], "other_sources": orig.get("other_sources", []),
-                            "merged_details": orig.get("merged_details", []),
-                            "summary": re.sub(r"\*\*(.*?)\*\*", r"<strong>\1</strong>", clean_text(it.summary or "")) or clean_text(orig.get("summary", ""))[:180],
-                            "_rss_html": orig.get("_rss_html", ""),
-                            "image": orig["image"] if keep_img else None,
-                            "_img_rejected": not keep_img,
-                            "published": orig["published"], "_ts": orig.get("_ts", 0),
-                        })
-                return out
-            except Exception as err:
-                time.sleep(15 + (attempt * 5) if ("429" in str(err) or "RESOURCE_EXHAUSTED" in str(err)) else 2 ** (attempt + 1))
-        return [{"title": clean_text(o["title"]), "link": o["link"], "source": o["source"], "other_sources": o.get("other_sources", []),
-                 "merged_details": o.get("merged_details", []), "summary": clean_text(o["summary"]), "_rss_html": o.get("_rss_html", ""),
-                 "image": o["image"], "published": o["published"], "_ts": o.get("_ts", 0)} for o in chunk]
-
-    chunks = [items[i:i + 35] for i in range(0, len(items), 35)]
-    res = []
-    with ThreadPoolExecutor(max_workers=3) as ex:
-        for r in ex.map(_call, chunks):
-            res.extend(r)
+            feats.append((feat_main, feat_orig))
     return res
 
 
@@ -1274,6 +1396,26 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
     }
     /* === News-Hub v75 Build-Status CSS End === */
 
+    
+    /* === News-Hub v76 UI CSS Start === */
+    .feed-card p.feed-summary,.feed-card .card-summary,.feed-card .summary{
+      display:-webkit-box;
+      -webkit-line-clamp:3;
+      -webkit-box-orient:vertical;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .v76-tr-badge{
+      display:inline-flex;align-items:center;justify-content:center;
+      font-size:10px;font-weight:700;letter-spacing:0.04em;line-height:1;
+      padding:2px 5px;border-radius:999px;cursor:pointer;flex-shrink:0;
+      border:1px solid var(--m3-tint-strong);background:var(--m3-tint);color:var(--accent);
+      transition:transform .16s var(--m3-spring),background .16s ease,color .16s ease;
+    }
+    .v76-tr-badge:active{transform:scale(0.92)}
+    .v76-tr-badge.orig{background:var(--card);border-color:var(--border);color:var(--muted)}
+    /* === News-Hub v76 UI CSS End === */
+
     /* === News-Hub v74 Unified CSS End === */
 
   </style>
@@ -1638,7 +1780,14 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
     window.addEventListener('online', updateOnlineStatusUI);
     window.addEventListener('offline', updateOnlineStatusUI);
 
-        async function loadLocalOfflineCache(){
+        const OFFLINE_STORAGE_KEY = 'offline_articles_48h_v76';
+    function getShortCacheTime(){
+      const ts = parseInt(localStorage.getItem('offline_cache_ts') || '0', 10);
+      if (!ts) return '';
+      const d = new Date(ts);
+      return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+    }
+    async function loadLocalOfflineCache(){
       try {
         const rawStored = localStorage.getItem(OFFLINE_STORAGE_KEY);
         if(rawStored){
@@ -1685,7 +1834,7 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
 
         if(parsedOff){
           offlineMap = parsedOff;
-          try { localStorage.setItem('offline_articles_48h_v74', JSON.stringify(offlineMap)); } catch(e){}
+          try { localStorage.setItem(OFFLINE_STORAGE_KEY, JSON.stringify(offlineMap)); localStorage.setItem('offline_cache_ts', String(Date.now())); } catch(e){}
           const cnt = Object.keys(offlineMap).length;
           if(el){ el.innerHTML = `📥 ${cnt} Offline`; el.style.color = 'var(--accent)'; }
 
@@ -1696,7 +1845,7 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
 
           if('caches' in window){
             const imgUrls = liveArticles.map(a => a.image).filter(Boolean).slice(0, 120);
-            caches.open('news-hub-v75').then(async cache => {
+            caches.open('news-hub-v76').then(async cache => {
               for(const u of imgUrls){
                 try {
                   const match = await cache.match(u, {ignoreSearch: true});
@@ -1707,7 +1856,7 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
                 } catch(e){}
               }
             });
-            if(manualTrigger) showToast(`✅ ${cnt} Artikel + Bilder (Stand ${stTime}) für Offline-Modus gespeichert!`, 3500);
+            if(manualTrigger) showToast(`✅ ${cnt} Artikel + Bilder (Stand ${getShortCacheTime() || 'jetzt'}) für Offline-Modus gespeichert!`, 3500);
           }
         }
       } catch(e){
@@ -2260,8 +2409,11 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
           const safeTags = escAttr((a._tagsList || []).join(';;;'));
           const hasOff = Boolean(offlineMap[a.link]);
           const exactTimeTooltip = escAttr(formatExactTime(a.published));
+          const safeOrigTitle = a.orig_title ? escAttr(normalizeSpaces(a.orig_title)) : '';
+          const trBadge = safeOrigTitle ? `<button class="v76-tr-badge" onclick="event.stopPropagation();window.__nhToggleOrigTitle(this)" title="Übersetzt – Original anzeigen: ${safeOrigTitle}">DE</button>` : '';
+          const isDeal = /(tiefstpreis|bestpreis|rabatt|gutschein|schnäppchen|angebots?-?preis|black friday|cyber monday|prime day|dealz|\bdeals?\b|\d{2}\s?%\s*(?:rabatt|sparen|günstiger|off)|für nur \d|jetzt nur \d)/i.test(`${a.title||''} ${a.summary||''}`);
 
-          htmlBuf += `<article class="feed-card${cls}" data-id="${id}" data-link="${safeLink}" data-title="${safeTitle}" data-sources="${safeSrcs}" data-tags="${safeTags}">
+          htmlBuf += `<article class="feed-card${cls}" data-id="${id}" data-link="${safeLink}" data-title="${safeTitle}" data-orig-title="${safeOrigTitle}" data-deal="${isDeal?'1':'0'}" data-sources="${safeSrcs}" data-tags="${safeTags}">
             <div class="feed-content">
               <div class="feed-meta">
                 <button class="action-icon-btn bookmark-btn" onclick="event.stopPropagation();toggleBookmark('${id}')" title="Merken (Taste: b)">🔖</button>
@@ -2269,7 +2421,7 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
                 <button class="unread-dot-btn" onclick="event.stopPropagation();toggleRead('${id}')" title="Status umschalten (Taste: m)"><span class="unread-dot"></span></button>
                 <button class="feed-time" onclick="event.stopPropagation();handleTimeClick('${id}')" title="${exactTimeTooltip ? exactTimeTooltip + ' – ' : ''}Klicken: Ab hier abwärts als gelesen markieren">${relTime(a.published)}</button>
                 <button class="action-icon-btn reader-btn ${hasOff?'has-offline':''}" onclick="event.stopPropagation();openReaderModal('${id}')" title="Offline-Lesemodus öffnen (Taste: v)">📖</button>
-                ${oth}
+                ${trBadge}${oth}
               </div>
               <a class="feed-title" href="${safeLink}" target="_blank" rel="noopener" onclick="return handleArticleClick(event, '${id}', '${safeLink}')">${safeTitle}</a>
               <p class="feed-summary" data-raw="${escAttr(normalizeSpaces(a.summary||''))}">${normalizeSpaces(a.summary||'')}</p>
@@ -2390,9 +2542,11 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
           matchesSearch = false;
         }
 
+        const hideDeals = localStorage.getItem('v76_hide_deals') === '1';
+        const matchesDeal = !hideDeals || onlySaved || Boolean(searchQuery) || c.dataset.deal !== '1';
         const show = (!onlySaved || bList.includes(id)) &&
                      (!onlyUnread || hasGreenDot) &&
-                     matchesSource && matchesTag && matchesSearch;
+                     matchesDeal && matchesSource && matchesTag && matchesSearch;
         c.style.display = show ? '' : 'none';
 
         if(show){
@@ -2841,7 +2995,7 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
 
   /* === News-Hub v74 Unified JS Start === */
   (function(){
-    const CUR_V = 'v74';
+    const CUR_V = 'v76';
     const SVG_H = '<svg class="v74-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
     const SVG_T = '</svg>';
     const ICONS = {
@@ -2889,7 +3043,7 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
 
     // A) Veraltete localStorage-Cache-Keys aufräumen
     try {
-      const pfx = ['offline_articles_48h_v74_v', 'cached_articles_48h_v74_v', 'cached_articles_ts_v74_v'];
+      const pfx = ['offline_articles_48h_v', 'cached_articles_48h_v', 'cached_articles_ts_v'];
       for (let i = localStorage.length - 1; i >= 0; i--) {
         const k = localStorage.key(i);
         if (k && pfx.some(p => k.startsWith(p)) && !k.endsWith('_' + CUR_V)) localStorage.removeItem(k);
@@ -3043,7 +3197,11 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
 
       const raw = (body.innerText || '').trim();
       const sig = raw.slice(0, 120) + ':' + raw.length;
-      if (sig !== lastSig) { if (ttsActive) stopTTS(); lastSig = sig; }
+      if (sig !== lastSig) {
+        if (ttsActive) stopTTS(); lastSig = sig;
+        const tb = document.getElementById('v76-tr-btn');
+        if (tb && body.dataset.v76Translated !== '1') { tb.classList.remove('active'); tb.innerHTML = svg('lang') + '<span style="margin-left:4px">DE</span>'; }
+      }
       const mins = Math.max(1, Math.round((raw ? raw.split(/\s+/).length : 0) / 200));
       const scrollBox = body.closest('.reader-modal-content, .modal-content, .reader-container') || modal;
 
@@ -3065,6 +3223,7 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
           '<button class="v74-btn' + (serifOn ? ' active' : '') + '" id="v74-serif-btn" title="Serifenschrift">Aa</button>' +
           '<button class="v74-btn' + (sepiaOn ? ' active' : '') + '" id="v74-sepia-btn" title="Sepia-Modus">' + svg('sepia') + '</button>' +
           '<button class="v74-btn" id="v74-tts-btn" title="Vorlesen">' + svg('tts') + '</button>' +
+          '<button class="v74-btn" id="v76-tr-btn" title="Artikel im Lesemodus auf Deutsch übersetzen">' + svg('lang') + '<span style="margin-left:4px">DE</span></button>' +
           '<span class="v74-meta" id="v74-read-time"></span>';
         body.parentNode.insertBefore(bar, body);
         document.getElementById('v74-fs-dec').onclick = () => applyFontSize(fontSize - 2);
@@ -3072,6 +3231,7 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
         document.getElementById('v74-serif-btn').onclick = function(){ const on = modal.classList.toggle('v74-serif'); this.classList.toggle('active', on); localStorage.setItem('v63_serif', on ? '1' : '0'); };
         document.getElementById('v74-sepia-btn').onclick = function(){ const on = modal.classList.toggle('v74-sepia'); this.classList.toggle('active', on); localStorage.setItem('v63_sepia', on ? '1' : '0'); };
         document.getElementById('v74-tts-btn').onclick = toggleTTS;
+        document.getElementById('v76-tr-btn').onclick = () => window.__nhTranslateReader();
       }
       if (!document.getElementById('v74-bottom-bar')) {
         const bb = document.createElement('div');
@@ -3387,6 +3547,20 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
       addMob('tag', 'Schlagwörter', 'Aus', 'v74-hl-edit', () => editHl(true));
       addDesk('tag', 'Schlagwörter hervorheben', 'v74-desk-hl', () => editHl(false));
 
+      const dOn = localStorage.getItem('v76_hide_deals') === '1';
+      let dMob, dDesk;
+      const toggleDeals = () => {
+        const next = localStorage.getItem('v76_hide_deals') !== '1';
+        localStorage.setItem('v76_hide_deals', next ? '1' : '0');
+        dMob.classList.toggle('active', next); dDesk.classList.toggle('active', next);
+        const dp = document.getElementById('v76-deal-pill'); if (dp) dp.textContent = next ? 'Ausgebl.' : 'Alle';
+        if (typeof applyFilters === 'function') applyFilters();
+      };
+      dMob = addMob('deal', 'Deals ausblenden', dOn ? 'Ausgebl.' : 'Alle', 'v76-deal-toggle', toggleDeals);
+      dDesk = addDesk('deal', 'Schnäppchen & Deals ausblenden', 'v76-desk-deal', toggleDeals);
+      const dpEl = dMob.querySelector('.v74-menu-pill'); if (dpEl) dpEl.id = 'v76-deal-pill';
+      if (dOn) { dMob.classList.add('active'); dDesk.classList.add('active'); }
+
       // Mobil 4-Farben-Akzentzeile
       const accRow = document.createElement('div'); accRow.id = 'v74-accent-row';
       accRow.innerHTML = '<span class="v74-acc-lbl">' + svg('palette') + '<span>Akzent</span></span><div class="v74-acc-dots"></div>';
@@ -3512,13 +3686,12 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
 </html>
 """
 
-SW_SCRIPT = """const CACHE_NAME = 'news-hub-v75';
+SW_SCRIPT = """const CACHE_NAME = 'news-hub-v76';
 const ASSETS = ['./manifest.json', 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap', 'https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS))); self.skipWaiting(); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => (k !== CACHE_NAME && k !== 'news-hub-imgs-v74')).map(k => caches.delete(k))))); self.clients.claim(); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => (k !== CACHE_NAME && k !== 'news-hub-imgs-v76')).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {
   const url = e.request.url;
-  const cleanUrl = url.split('?')[0];
   const cleanUrl = url.split('?')[0];
   if (url.includes('data.json') || url.includes('offline.json') || e.request.mode === 'navigate' || cleanUrl.endsWith('.html')) {
     e.respondWith(
@@ -3534,7 +3707,7 @@ self.addEventListener('fetch', e => {
       return fetch(e.request).then(res => {
                                                                                         if (e.request.destination === 'image') {
           const cl = res.clone();
-          caches.open('news-hub-imgs-v74').then(async c => {
+          caches.open('news-hub-imgs-v76').then(async c => {
             await c.put(e.request, cl);
             const keys = await c.keys();
             if (keys.length > 150) {
@@ -3586,6 +3759,7 @@ if __name__ == "__main__":
 
     cached, meta, existing_offline = load_cached_state()
     cached = [a for a in cached if a.get("_ts", 0) > cutoff_ts]
+    trans_cache = load_translation_cache()
     feeds = parse_opml()
 
     raw_items, new_meta, feed_health = fetch_all_feeds(feeds, meta)
@@ -3593,17 +3767,37 @@ if __name__ == "__main__":
     with open("public/cache_meta.json", "w", encoding="utf-8") as f:
         json.dump(new_meta, f, separators=(',', ':'))
 
+    # Neue Artikel zuerst filtern (exakter Link), dann kostenlos übersetzen & Teaser bereinigen,
+    # damit der Duplikat-Check auch sprachübergreifend (EN <-> DE) sauber greift.
+    cached_links = {c["link"] for c in cached}
+    fresh_raw = [r for r in raw_items if r["link"] not in cached_links]
+    fresh_processed = process_delta_free(fresh_raw, trans_cache) if fresh_raw else []
+
+    # Cache auf die neuesten 1500 Einträge begrenzen und mit ausliefern
+    if len(trans_cache) > 1500:
+        kept = sorted(trans_cache.items(), key=lambda kv: kv[1].get("ts", 0) if isinstance(kv[1], dict) else 0, reverse=True)[:1500]
+        trans_cache = dict(kept)
+    with open("public/translation_cache.json", "w", encoding="utf-8") as f:
+        json.dump(trans_cache, f, ensure_ascii=False, separators=(',', ':'))
+
     new_items = []
     merged_updates = False
-    for r in raw_items:
-        if any(r["link"] == c["link"] for c in cached):
-            continue
-        m = next((c for c in cached if is_dup(r["title"], c["title"], extract_features(r["title"]), extract_features(c["title"]))), None)
+    for r in fresh_processed:
+        r_feat = extract_features(r["title"])
+        r_orig_feat = extract_features(r["orig_title"]) if r.get("orig_title") else None
+        m = None
+        for c in cached:
+            c_feat = extract_features(c["title"])
+            if is_dup(r["title"], c["title"], r_feat, c_feat):
+                m = c
+                break
+            if r_orig_feat and is_dup(r["orig_title"], c["title"], r_orig_feat, c_feat):
+                m = c
+                break
         if m:
             if r["source"] != m["source"] and r["source"] not in m.setdefault("other_sources", []):
                 m["other_sources"].append(r["source"])
                 merged_updates = True
-
             seen_links = {d.get("link") for d in m.setdefault("merged_details", [])}
             if r.get("link") and r["link"] not in seen_links and r["link"] != m.get("link"):
                 m["merged_details"].append({
@@ -3616,9 +3810,9 @@ if __name__ == "__main__":
         else:
             new_items.append(r)
 
-    print(f"📦 Neue Unikate: {len(new_items)} (Cache: {len(cached)})")
+    print(f"📦 Neue Unikate: {len(new_items)} (Cache: {len(cached)}, Übersetzungs-Cache: {len(trans_cache)})")
     bundled = consolidate_articles(new_items, allow_image_adopt=True)
-    combined = (summarize_delta_with_gemini(bundled) + cached) if bundled else cached
+    combined = (bundled + cached) if bundled else cached
     final = sorted(consolidate_articles(combined, allow_image_adopt=False), key=lambda a: a.get("_ts", 0), reverse=True)
 
     offline_data = build_offline_archive(final, existing_offline)
@@ -3626,6 +3820,8 @@ if __name__ == "__main__":
     frontend_data = [{
         "title": a["title"], "link": a["link"], "source": a["source"], "summary": a["summary"],
         "published": a.get("published"), "_ts": a.get("_ts", 0),
+        **({"orig_title": a["orig_title"]} if a.get("orig_title") else {}),
+        **({"translated": True} if a.get("translated") else {}),
         **({"image": a["image"]} if a.get("image") else {}),
         **({"other_sources": a["other_sources"]} if a.get("other_sources") else {}),
         **({"merged_details": a["merged_details"]} if a.get("merged_details") else {})
