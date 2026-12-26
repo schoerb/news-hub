@@ -1416,6 +1416,40 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
     .v76-tr-badge.orig{background:var(--card);border-color:var(--border);color:var(--muted)}
     /* === News-Hub v76 UI CSS End === */
 
+    
+    /* === News-Hub v77 Reader CSS Start === */
+    #v74-bottom-bar,#v74-progress,#reader-font-btn{display:none!important}
+    #reader-card{width:min(760px,94vw)!important;max-width:760px!important;max-height:92vh!important;padding:14px 16px!important}
+    #reader-card .reader-toolbar{padding-bottom:8px!important;margin-bottom:6px!important;gap:6px!important}
+    #reader-card .v74-reader-bar{
+      display:flex!important;align-items:center!important;flex-wrap:nowrap!important;
+      overflow-x:auto!important;scrollbar-width:none;gap:5px!important;
+      padding:2px 0 8px!important;margin-bottom:8px!important;flex-shrink:0!important;
+    }
+    #reader-card .v74-reader-bar::-webkit-scrollbar{display:none}
+    #reader-card .v74-btn{height:28px!important;padding:0 8px!important;font-size:12px!important;white-space:nowrap!important;flex-shrink:0!important}
+    #reader-card .v74-btn .v74-svg{width:15px!important;height:15px!important}
+    #reader-card .v74-meta{white-space:nowrap!important;flex-shrink:0!important;padding-left:4px}
+    #reader-body{max-width:100%!important;width:100%!important;padding-right:2px!important}
+    #reader-card > div:last-child{margin-top:8px!important;padding-top:8px!important;gap:8px!important}
+    #reader-card > div:last-child > button{display:none!important}
+    #reader-orig-link{padding:9px 12px!important;font-size:0.88rem!important;white-space:nowrap!important;border-radius:10px!important}
+    .v74-sepia #reader-card,#reader-card.v74-sepia{background:#f4ecd8!important;color:#3b2f1e!important;border-color:#d8cbb0!important}
+    .v74-sepia #reader-card .reader-article-title,.v74-sepia #reader-card h3{color:#2b2115!important}
+
+    @media (max-width: 768px){
+      #reader-modal{padding:0!important;align-items:stretch!important;justify-content:stretch!important}
+      #reader-card{
+        width:100vw!important;max-width:100vw!important;
+        height:100dvh!important;max-height:100dvh!important;
+        border-radius:0!important;border:none!important;
+        padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))!important;
+      }
+      #reader-card .reader-thumb{max-height:200px!important;margin-bottom:10px!important}
+      #reader-card .reader-article-title{margin-bottom:10px!important}
+    }
+    /* === News-Hub v77 Reader CSS End === */
+
     /* === News-Hub v74 Unified CSS End === */
 
   </style>
@@ -1845,7 +1879,7 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
 
           if('caches' in window){
             const imgUrls = liveArticles.map(a => a.image).filter(Boolean).slice(0, 120);
-            caches.open('news-hub-v76').then(async cache => {
+            caches.open('news-hub-v77').then(async cache => {
               for(const u of imgUrls){
                 try {
                   const match = await cache.match(u, {ignoreSearch: true});
@@ -2995,7 +3029,7 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
 
   /* === News-Hub v74 Unified JS Start === */
   (function(){
-    const CUR_V = 'v76';
+    const CUR_V = 'v77';
     const SVG_H = '<svg class="v74-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
     const SVG_T = '</svg>';
     const ICONS = {
@@ -3036,7 +3070,9 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
       tts:      '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
       stop:     '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/>',
       external: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
-      sepia:    '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>'
+      sepia:    '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
+      deal:     '<line x1=\"19\" y1=\"5\" x2=\"5\" y2=\"19\"/><circle cx=\"6.5\" cy=\"6.5\" r=\"2.5\"/><circle cx=\"17.5\" cy=\"17.5\" r=\"2.5\"/>',
+      lang:     '<path d=\"m5 8 6 6\"/><path d=\"m4 14 6-6 2-3\"/><path d=\"M2 5h12\"/><path d=\"M7 2h1\"/><path d=\"m22 22-5-10-5 10\"/><path d=\"M14 18h6\"/>'
     };
     const svg = (k) => SVG_H + (ICONS[k] || ICONS.info) + SVG_T;
     const onReady = (fn) => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn, {once: true}) : fn();
@@ -3186,34 +3222,38 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
     }
     function enhanceReader(){
       const modal = document.getElementById('reader-modal') || document.querySelector('.reader-modal');
+      const card = document.getElementById('reader-card') || (modal && modal.querySelector('.modal-card'));
       const body = document.getElementById('reader-body') || document.querySelector('.reader-body, .reader-content');
       if (!modal || !body) return;
+
+      // Altlasten entfernen, falls vorhanden
+      const oldBb = document.getElementById('v74-bottom-bar'); if (oldBb) oldBb.remove();
+      const oldPr = document.getElementById('v74-progress'); if (oldPr) oldPr.remove();
+
       body.style.fontSize = fontSize + 'px';
       bindPinch(body);
       const serifOn = localStorage.getItem('v63_serif') === '1';
       const sepiaOn = localStorage.getItem('v63_sepia') === '1';
       modal.classList.toggle('v74-serif', serifOn);
       modal.classList.toggle('v74-sepia', sepiaOn);
+      if (card) {
+        card.classList.toggle('v74-serif', serifOn);
+        card.classList.toggle('v74-sepia', sepiaOn);
+      }
 
       const raw = (body.innerText || '').trim();
       const sig = raw.slice(0, 120) + ':' + raw.length;
       if (sig !== lastSig) {
-        if (ttsActive) stopTTS(); lastSig = sig;
+        if (ttsActive) stopTTS();
+        lastSig = sig;
         const tb = document.getElementById('v76-tr-btn');
-        if (tb && body.dataset.v76Translated !== '1') { tb.classList.remove('active'); tb.innerHTML = svg('lang') + '<span style="margin-left:4px">DE</span>'; }
+        if (tb && body.dataset.v76Translated !== '1') {
+          tb.classList.remove('active');
+          tb.innerHTML = svg('lang') + '<span style="margin-left:3px">DE</span>';
+        }
       }
       const mins = Math.max(1, Math.round((raw ? raw.split(/\s+/).length : 0) / 200));
-      const scrollBox = body.closest('.reader-modal-content, .modal-content, .reader-container') || modal;
 
-      if (!document.getElementById('v74-progress')) {
-        const prog = document.createElement('div');
-        prog.id = 'v74-progress';
-        scrollBox.insertBefore(prog, scrollBox.firstChild);
-        scrollBox.addEventListener('scroll', () => {
-          const max = scrollBox.scrollHeight - scrollBox.clientHeight;
-          prog.style.width = (max > 0 ? Math.min(100, Math.round((scrollBox.scrollTop / max) * 100)) : 0) + '%';
-        }, {passive: true});
-      }
       if (!document.getElementById('v74-reader-bar')) {
         const bar = document.createElement('div');
         bar.id = 'v74-reader-bar'; bar.className = 'v74-reader-bar';
@@ -3223,32 +3263,25 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
           '<button class="v74-btn' + (serifOn ? ' active' : '') + '" id="v74-serif-btn" title="Serifenschrift">Aa</button>' +
           '<button class="v74-btn' + (sepiaOn ? ' active' : '') + '" id="v74-sepia-btn" title="Sepia-Modus">' + svg('sepia') + '</button>' +
           '<button class="v74-btn" id="v74-tts-btn" title="Vorlesen">' + svg('tts') + '</button>' +
-          '<button class="v74-btn" id="v76-tr-btn" title="Artikel im Lesemodus auf Deutsch übersetzen">' + svg('lang') + '<span style="margin-left:4px">DE</span></button>' +
+          '<button class="v74-btn" id="v76-tr-btn" title="Artikel im Lesemodus auf Deutsch übersetzen">' + svg('lang') + '<span style="margin-left:3px">DE</span></button>' +
           '<span class="v74-meta" id="v74-read-time"></span>';
         body.parentNode.insertBefore(bar, body);
         document.getElementById('v74-fs-dec').onclick = () => applyFontSize(fontSize - 2);
         document.getElementById('v74-fs-inc').onclick = () => applyFontSize(fontSize + 2);
-        document.getElementById('v74-serif-btn').onclick = function(){ const on = modal.classList.toggle('v74-serif'); this.classList.toggle('active', on); localStorage.setItem('v63_serif', on ? '1' : '0'); };
-        document.getElementById('v74-sepia-btn').onclick = function(){ const on = modal.classList.toggle('v74-sepia'); this.classList.toggle('active', on); localStorage.setItem('v63_sepia', on ? '1' : '0'); };
+        document.getElementById('v74-serif-btn').onclick = function(){
+          const on = modal.classList.toggle('v74-serif');
+          if (card) card.classList.toggle('v74-serif', on);
+          this.classList.toggle('active', on);
+          localStorage.setItem('v63_serif', on ? '1' : '0');
+        };
+        document.getElementById('v74-sepia-btn').onclick = function(){
+          const on = modal.classList.toggle('v74-sepia');
+          if (card) card.classList.toggle('v74-sepia', on);
+          this.classList.toggle('active', on);
+          localStorage.setItem('v63_sepia', on ? '1' : '0');
+        };
         document.getElementById('v74-tts-btn').onclick = toggleTTS;
         document.getElementById('v76-tr-btn').onclick = () => window.__nhTranslateReader();
-      }
-      if (!document.getElementById('v74-bottom-bar')) {
-        const bb = document.createElement('div');
-        bb.id = 'v74-bottom-bar'; bb.className = 'v74-bottom-bar';
-        bb.innerHTML =
-          '<button id="v74-bot-tts" title="Vorlesen">' + svg('tts') + '</button>' +
-          '<button id="v74-bot-bm" title="Merken">' + svg('bookmark') + '</button>' +
-          '<button id="v74-bot-open" title="Original öffnen">' + svg('external') + '</button>' +
-          '<button id="v74-bot-close" title="Schließen">' + svg('close') + '</button>';
-        scrollBox.appendChild(bb);
-        document.getElementById('v74-bot-tts').onclick = toggleTTS;
-        document.getElementById('v74-bot-bm').onclick = () => { const b = modal.querySelector('#reader-bm-btn, .reader-bm-btn, [id*="bookmark"]'); if (b) b.click(); };
-        document.getElementById('v74-bot-open').onclick = () => { const a = modal.querySelector('#reader-orig-link, a[target="_blank"]'); if (a && a.href) window.open(a.href, '_blank', 'noopener'); };
-        document.getElementById('v74-bot-close').onclick = () => {
-          if (typeof closeReaderModal === 'function') closeReaderModal();
-          else { const c = modal.querySelector('.close-btn, #reader-close, [onclick*="close"]'); if (c) c.click(); else modal.style.display = 'none'; }
-        };
       }
       const metaEl = document.getElementById('v74-read-time');
       if (metaEl) metaEl.innerHTML = svg('clock') + '<span>' + mins + ' Min.</span>';
@@ -3622,7 +3655,7 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
       const modal = document.getElementById('reader-modal') || document.querySelector('.reader-modal');
       const open = modal && getComputedStyle(modal).display !== 'none' && (modal.classList.contains('open') || modal.style.display === 'flex' || modal.style.display === 'block');
       if (open) {
-        if (e.key === 'Escape') { const c = document.getElementById('v74-bot-close'); if (c) c.click(); }
+        if (e.key === 'Escape') { if (typeof toggleModal === 'function') toggleModal('reader-modal', false); }
         else if (e.key === '+' || e.key === '=') applyFontSize(fontSize + 2);
         else if (e.key === '-') applyFontSize(fontSize - 2);
         return;
@@ -3686,10 +3719,10 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
 </html>
 """
 
-SW_SCRIPT = """const CACHE_NAME = 'news-hub-v76';
+SW_SCRIPT = """const CACHE_NAME = 'news-hub-v77';
 const ASSETS = ['./manifest.json', 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap', 'https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS))); self.skipWaiting(); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => (k !== CACHE_NAME && k !== 'news-hub-imgs-v76')).map(k => caches.delete(k))))); self.clients.claim(); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => (k !== CACHE_NAME && k !== 'news-hub-imgs-v77')).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {
   const url = e.request.url;
   const cleanUrl = url.split('?')[0];
@@ -3707,7 +3740,7 @@ self.addEventListener('fetch', e => {
       return fetch(e.request).then(res => {
                                                                                         if (e.request.destination === 'image') {
           const cl = res.clone();
-          caches.open('news-hub-imgs-v76').then(async c => {
+          caches.open('news-hub-imgs-v77').then(async c => {
             await c.put(e.request, cl);
             const keys = await c.keys();
             if (keys.length > 150) {
