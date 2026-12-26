@@ -1196,18 +1196,12 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
     :root{
       --m3-spring:cubic-bezier(0.34,1.56,0.64,1);
       --m3-ease:cubic-bezier(0.2,0,0,1);
-      --m3-tint:rgba(59,130,246,0.14);
-      --m3-tint-strong:rgba(59,130,246,0.28);
-      --m3-dot:#3b82f6;
+      --m3-tint:rgba(46,204,113,0.15);
+      --m3-tint-strong:rgba(46,204,113,0.32);
     }
-    html[data-m3-accent="ocean"]{--accent:#3b82f6;--m3-tint:rgba(59,130,246,0.15);--m3-tint-strong:rgba(59,130,246,0.30);--m3-dot:#3b82f6}
-    html[data-theme="dark"][data-m3-accent="ocean"]{--accent:#60a5fa}
-    html[data-m3-accent="sage"]{--accent:#059669;--m3-tint:rgba(16,185,129,0.15);--m3-tint-strong:rgba(16,185,129,0.30);--m3-dot:#10b981}
-    html[data-theme="dark"][data-m3-accent="sage"]{--accent:#34d399}
-    html[data-m3-accent="amber"]{--accent:#d97706;--m3-tint:rgba(245,158,11,0.16);--m3-tint-strong:rgba(245,158,11,0.32);--m3-dot:#f59e0b}
-    html[data-theme="dark"][data-m3-accent="amber"]{--accent:#fbbf24}
-    html[data-m3-accent="lavender"]{--accent:#7c3aed;--m3-tint:rgba(168,85,247,0.15);--m3-tint-strong:rgba(168,85,247,0.30);--m3-dot:#a855f7}
-    html[data-theme="dark"][data-m3-accent="lavender"]{--accent:#c084fc}
+
+
+
 
     html[data-v74-amoled="1"]{--bg:#000;--card:#0a0a0a;--surface:#0a0a0a;--border:#1e1e1e}
     html[data-v74-amoled="1"] body,html[data-v74-amoled="1"] .main{background:#000!important}
@@ -1228,7 +1222,6 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
     }
     html[data-theme="dark"] .feed-card{border-color:rgba(255,255,255,0.06)!important;box-shadow:0 1px 6px rgba(0,0,0,0.22)}
     html[data-v74-amoled="1"] .feed-card{border-color:#1f1f1f!important;box-shadow:none!important}
-    .feed-card.read,.feed-card.is-read{opacity:0.58;filter:grayscale(55%)}
     .feed-card.v74-kbd-focus{outline:2px solid var(--accent,#3b82f6);outline-offset:2px}
     .feed-card:active{transform:scale(0.988)!important}
     @media (hover:hover){
@@ -1315,16 +1308,6 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
     .v74-menu-lbl{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .v74-menu-pill{font-size:11px;font-weight:600;opacity:0.78;padding:2px 7px;border-radius:999px;border:1px solid var(--border);flex-shrink:0}
     .v74-menu-item.active .v74-menu-pill{border-color:var(--accent);opacity:1}
-
-    /* 4-Farben-Akzent */
-    #v74-accent-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:11px}
-    #v74-accent-row .v74-acc-lbl{font-size:13px;font-weight:500;opacity:0.88;display:inline-flex;align-items:center;gap:8px}
-    .v74-acc-dots{display:flex;align-items:center;gap:8px}
-    .v74-acc-dot{width:20px;height:20px;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer;transition:transform .22s var(--m3-spring),border-color .18s ease,box-shadow .18s ease}
-    .v74-acc-dot:hover{transform:scale(1.16)}
-    .v74-acc-dot.active{transform:scale(1.14);border-color:var(--text);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--m3-tint-strong)}
-    .v74-dot-swatch{width:14px;height:14px;border-radius:50%;display:inline-block;background:var(--m3-dot);box-shadow:0 0 0 2px var(--m3-tint-strong);transition:transform .22s var(--m3-spring),background .2s ease}
-    #v74-desk-accent:hover .v74-dot-swatch{transform:scale(1.18)}
 
     /* Mobil (<= 768px) */
     @media (max-width: 768px){
@@ -1449,6 +1432,48 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
       #reader-card .reader-article-title{margin-bottom:10px!important}
     }
     /* === News-Hub v77 Reader CSS End === */
+
+    
+    /* === News-Hub v78 CardStatus CSS Start === */
+    .feed-card.seen,
+    .feed-card.read,
+    .feed-card.is-read,
+    .feed-card.bookmarked{
+      opacity:1!important;
+      filter:none!important;
+    }
+    .feed-card.seen .feed-title,
+    .feed-card.read .feed-title,
+    .feed-card.is-read .feed-title,
+    .feed-card.bookmarked .feed-title{
+      color:var(--bold)!important;
+    }
+    .feed-card.bookmarked .bookmark-btn{
+      filter:none!important;
+    }
+    .feed-card .unread-dot{
+      width:9px!important;
+      height:9px!important;
+      border-radius:50%!important;
+      border:none!important;
+      opacity:1!important;
+      background:#22c55e!important;
+      box-shadow:0 0 6px rgba(34,197,94,0.45)!important;
+      transition:background .18s ease,box-shadow .18s ease!important;
+    }
+    .feed-card.seen .unread-dot,
+    .feed-card.read .unread-dot,
+    .feed-card.is-read .unread-dot{
+      background:#94a3b8!important;
+      box-shadow:none!important;
+      opacity:0.85!important;
+    }
+    .feed-card.bookmarked .unread-dot{
+      background:#ef4444!important;
+      box-shadow:0 0 6px rgba(239,68,68,0.5)!important;
+      opacity:1!important;
+    }
+    /* === News-Hub v78 CardStatus CSS End === */
 
     /* === News-Hub v74 Unified CSS End === */
 
@@ -1879,7 +1904,7 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
 
           if('caches' in window){
             const imgUrls = liveArticles.map(a => a.image).filter(Boolean).slice(0, 120);
-            caches.open('news-hub-v77').then(async cache => {
+            caches.open('news-hub-v78').then(async cache => {
               for(const u of imgUrls){
                 try {
                   const match = await cache.match(u, {ignoreSearch: true});
@@ -3029,7 +3054,7 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
 
   /* === News-Hub v74 Unified JS Start === */
   (function(){
-    const CUR_V = 'v77';
+    const CUR_V = 'v78';
     const SVG_H = '<svg class="v74-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
     const SVG_T = '</svg>';
     const ICONS = {
@@ -3089,7 +3114,6 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
     // B) Theme (System -> Hell -> Dunkel -> AMOLED) & 4-Farben-Akzent
     const THEMES = ['system', 'light', 'dark', 'amoled'];
     const THEME_META = {system:{k:'system',p:'System'}, light:{k:'light',p:'Hell'}, dark:{k:'dark',p:'Dunkel'}, amoled:{k:'amoled',p:'AMOLED'}};
-    const ACCENTS = [{id:'ocean',l:'Ocean',c:'#3b82f6'},{id:'sage',l:'Sage',c:'#10b981'},{id:'amber',l:'Amber',c:'#f59e0b'},{id:'lavender',l:'Lavender',c:'#a855f7'}];
 
     const getTheme = () => {
       const s = localStorage.getItem('v63_theme_mode') || localStorage.getItem('hub_theme');
@@ -3113,17 +3137,8 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
     }
     applyTheme(getTheme());
     if (window.matchMedia) window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (getTheme() === 'system') applyTheme('system'); });
-
-    const getAccent = () => ACCENTS.some(a => a.id === localStorage.getItem('v66_accent')) ? localStorage.getItem('v66_accent') : 'ocean';
-    function applyAccent(id){
-      const info = ACCENTS.find(a => a.id === id) || ACCENTS[0];
-      localStorage.setItem('v66_accent', info.id);
-      document.documentElement.setAttribute('data-m3-accent', info.id);
-      document.querySelectorAll('.v74-acc-dot').forEach(d => d.classList.toggle('active', d.dataset.accent === info.id));
-      const dBtn = document.getElementById('v74-desk-accent');
-      if (dBtn) dBtn.title = 'Akzentfarbe: ' + info.l + ' (klicken zum Wechseln)';
-    }
-    applyAccent(getAccent());
+    document.documentElement.removeAttribute('data-m3-accent');
+    try { localStorage.removeItem('v66_accent'); } catch(e){}
 
     // C) Skeleton-Loader & Selbstheilung
     function manageSkeleton(){
@@ -3553,13 +3568,6 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
       addMob(curT.k, 'Design', curT.p, 'v74-theme-cycle', cycleTheme);
       addDesk(curT.k, 'Design: ' + curT.p + ' (klicken zum Wechseln)', 'v74-desk-theme', cycleTheme);
 
-      // Desktop Akzent-Dot direkt neben Design
-      const dAcc = document.createElement('button');
-      dAcc.type = 'button'; dAcc.id = 'v74-desk-accent'; dAcc.className = 'v74-desk-btn';
-      dAcc.innerHTML = '<span class="v74-dot-swatch"></span>';
-      dAcc.onclick = () => applyAccent(ACCENTS[(ACCENTS.findIndex(a => a.id === getAccent()) + 1) % ACCENTS.length].id);
-      deskBar.appendChild(dAcc);
-
       const cOn = document.body.classList.contains('v74-compact');
       let cMob, cDesk;
       const toggleCompact = () => {
@@ -3594,19 +3602,9 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
       const dpEl = dMob.querySelector('.v74-menu-pill'); if (dpEl) dpEl.id = 'v76-deal-pill';
       if (dOn) { dMob.classList.add('active'); dDesk.classList.add('active'); }
 
-      // Mobil 4-Farben-Akzentzeile
-      const accRow = document.createElement('div'); accRow.id = 'v74-accent-row';
-      accRow.innerHTML = '<span class="v74-acc-lbl">' + svg('palette') + '<span>Akzent</span></span><div class="v74-acc-dots"></div>';
-      const dots = accRow.querySelector('.v74-acc-dots');
-      ACCENTS.forEach(a => {
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'v74-acc-dot'; b.dataset.accent = a.id; b.title = a.l; b.style.background = a.c;
-        b.onclick = () => applyAccent(a.id); dots.appendChild(b);
-      });
-      menu.appendChild(accRow);
-
       (searchRow || document.querySelector('header,.header,.topbar,.top-bar') || document.body).appendChild(deskBar);
       wrap.append(menu, fab); document.body.append(backdrop, wrap);
-      applyAccent(getAccent()); updateHlUI(); syncProxies();
+      updateHlUI(); syncProxies();
       document.addEventListener('keydown', e => { if (e.key === 'Escape' && wrap.classList.contains('open')) closeMenu(); });
 
       // Direkte Body-Popups (z. B. Build-Toast): links neben Zahnrad halten + SVG-Icons
@@ -3719,10 +3717,10 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
 </html>
 """
 
-SW_SCRIPT = """const CACHE_NAME = 'news-hub-v77';
+SW_SCRIPT = """const CACHE_NAME = 'news-hub-v78';
 const ASSETS = ['./manifest.json', 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap', 'https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS))); self.skipWaiting(); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => (k !== CACHE_NAME && k !== 'news-hub-imgs-v77')).map(k => caches.delete(k))))); self.clients.claim(); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => (k !== CACHE_NAME && k !== 'news-hub-imgs-v78')).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {
   const url = e.request.url;
   const cleanUrl = url.split('?')[0];
@@ -3740,7 +3738,7 @@ self.addEventListener('fetch', e => {
       return fetch(e.request).then(res => {
                                                                                         if (e.request.destination === 'image') {
           const cl = res.clone();
-          caches.open('news-hub-imgs-v77').then(async c => {
+          caches.open('news-hub-imgs-v78').then(async c => {
             await c.put(e.request, cl);
             const keys = await c.keys();
             if (keys.length > 150) {
