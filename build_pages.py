@@ -1408,6 +1408,25 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
     @media (prefers-reduced-motion:reduce){
       .feed-card,.feed-card img,.v74-desk-btn,#v74-fab-btn,#v74-fab-menu,.v74-menu-item,.v74-btn,.v74-ico-spin .v74-svg,[data-v75-act="refresh"][data-build-state="running"] .v74-svg,#v74-fab-btn[data-build-state="running"]::after{transition:none!important;animation:none!important;transform:none!important}
     }
+    
+    /* === News-Hub v81 MetaRow CSS Start === */
+    @media (max-width: 768px){
+      .header-left{gap:8px!important}
+      .header-title-group{min-width:0;flex:1}
+      .header-meta{
+        flex-wrap:nowrap!important;
+        gap:4px!important;
+        font-size:.71rem!important;
+        white-space:nowrap!important;
+        overflow-x:auto!important;
+        scrollbar-width:none;
+      }
+      .header-meta::-webkit-scrollbar{display:none}
+      .header-meta .v74-ico .v74-svg{width:13px!important;height:13px!important}
+      .header-meta .v74-dot{width:7px!important;height:7px!important;margin-right:1px!important}
+    }
+    /* === News-Hub v81 MetaRow CSS End === */
+
     /* === News-Hub v80 Unified CSS End === */
 
   </style>
@@ -1759,7 +1778,8 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
           });
           if(el && navigator.onLine){
             const stTime = getShortCacheTime();
-            el.innerHTML = `📥 ${cnt} Offline${stTime ? ' (' + stTime + ')' : ''}`;
+            el.innerHTML = `📥 ${cnt} Offline`;
+            if(stTime) el.title = `Offline-Volltexte & Bilder (Stand ${stTime})`;
             el.style.color = 'var(--accent)';
           }
         }
@@ -1791,7 +1811,7 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
 
           if('caches' in window){
             const imgUrls = liveArticles.map(a => a.image).filter(Boolean).slice(0, 120);
-            caches.open('news-hub-v80').then(async cache => {
+            caches.open('news-hub-v81').then(async cache => {
               for(const u of imgUrls){
                 try {
                   const match = await cache.match(u, {ignoreSearch: true});
@@ -2967,7 +2987,7 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
 
   /* === News-Hub v74 Unified JS Start === */
   (function(){
-    const CUR_V = 'v80';
+    const CUR_V = 'v81';
     const SVG_H = '<svg class="v74-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
     const SVG_T = '</svg>';
     const ICONS = {
@@ -3652,10 +3672,10 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
 </html>
 """
 
-SW_SCRIPT = """const CACHE_NAME = 'news-hub-v80';
+SW_SCRIPT = """const CACHE_NAME = 'news-hub-v81';
 const ASSETS = ['./manifest.json', 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap', 'https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS))); self.skipWaiting(); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => (k !== CACHE_NAME && k !== 'news-hub-imgs-v80')).map(k => caches.delete(k))))); self.clients.claim(); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => (k !== CACHE_NAME && k !== 'news-hub-imgs-v81')).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {
   const url = e.request.url;
   const cleanUrl = url.split('?')[0];
@@ -3673,7 +3693,7 @@ self.addEventListener('fetch', e => {
       return fetch(e.request).then(res => {
                                                                                         if (e.request.destination === 'image') {
           const cl = res.clone();
-          caches.open('news-hub-imgs-v80').then(async c => {
+          caches.open('news-hub-imgs-v81').then(async c => {
             await c.put(e.request, cl);
             const keys = await c.keys();
             if (keys.length > 150) {
@@ -3702,7 +3722,7 @@ def render_page(feed_health, feeds, is_archive=False):
     now_str = datetime.datetime.now(datetime.timezone.utc).astimezone(BERLIN_TZ).strftime("%d.%m.%Y %H:%M")
     ok = sum(1 for h in feed_health if h["status"] == "ok" or h["code"] in (200, 304))
     failed = len(feed_health) - ok
-    h_text = f'<span style="color:#eab308;cursor:pointer" onclick="toggleModal(\'health-modal\',true)">🟡 {ok}/{len(feed_health)} Feeds</span>' if failed > 0 else f'<span class="meta-clickable" onclick="toggleModal(\'health-modal\',true)">🟢 {ok}/{len(feed_health)} Feeds online</span>'
+    h_text = f'<span style="color:#eab308;cursor:pointer" onclick="toggleModal(\'health-modal\',true)">🟡 {ok}/{len(feed_health)} Feeds</span>' if failed > 0 else f'<span class="meta-clickable" onclick="toggleModal(\'health-modal\',true)">🟢 {ok}/{len(feed_health)} Feeds</span>'
 
     return PAGE_TEMPLATE.replace("__PAGE_TITLE__", "Archiv" if is_archive else "News-Hub") \
                          .replace("__SIDEBAR_TITLE__", "Archiv (24–48h)" if is_archive else "News-Hub") \
