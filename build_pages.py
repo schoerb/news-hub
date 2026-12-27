@@ -1357,19 +1357,50 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
     
     /* === News-Hub v75 Build-Status CSS Start === */
     [data-v75-act="refresh"],#v74-fab-btn{position:relative}
+    .v79-refresh-wrap{display:inline-flex;align-items:center;flex-shrink:0}
+    .v79-desk-txt{display:none;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .v79-log-link{
+      display:none;align-items:center;justify-content:center;
+      height:32px;padding:0 8px;font-size:12px;font-weight:700;text-decoration:none;
+      border:1px solid var(--border);border-left:1px solid rgba(127,127,127,0.22);
+      border-radius:0 999px 999px 0;color:inherit;background:var(--card);
+      transition:background .16s ease,color .16s ease,border-color .16s ease;
+    }
+    .v79-log-link:hover{filter:brightness(1.15)}
+    .v79-refresh-wrap[data-build-state] .v74-desk-btn{
+      border-radius:999px 0 0 999px!important;
+      border-right:none!important;
+      padding:0 8px 0 9px!important;
+      gap:5px!important;
+    }
+    .v79-refresh-wrap[data-build-state] .v79-log-link{display:inline-flex}
+    .v79-refresh-wrap[data-build-state="running"] .v79-log-link{border-color:var(--accent);color:var(--accent);background:var(--m3-tint)}
+    .v79-refresh-wrap[data-build-state="ready"] .v79-log-link{border-color:#22c55e;color:#22c55e;background:rgba(34,197,94,0.14)}
+    .v79-refresh-wrap[data-build-state="error"] .v79-log-link{border-color:#ef4444;color:#ef4444;background:rgba(239,68,68,0.14)}
+
+    .v79-mob-row{display:flex;align-items:center;gap:4px;width:100%}
+    .v79-mob-row .v74-menu-item{flex:1;min-width:0}
+    .v79-mob-log{
+      display:none;align-items:center;justify-content:center;flex-shrink:0;
+      width:34px;height:36px;border-radius:11px;text-decoration:none;
+      font-size:14px;font-weight:700;border:1px solid var(--border);color:var(--text);background:transparent;
+    }
+    .v79-mob-row[data-build-state] .v79-mob-log{display:inline-flex}
+    .v79-mob-row[data-build-state="running"] .v79-mob-log{border-color:var(--accent);color:var(--accent);background:var(--m3-tint)}
+    .v79-mob-row[data-build-state="ready"] .v79-mob-log{border-color:#22c55e;color:#22c55e;background:rgba(34,197,94,0.14)}
+    .v79-mob-row[data-build-state="error"] .v79-mob-log{border-color:#ef4444;color:#ef4444;background:rgba(239,68,68,0.14)}
+
     [data-v75-act="refresh"][data-build-state="running"]{border-color:var(--accent)!important;color:var(--accent)!important;background:var(--m3-tint)!important}
     [data-v75-act="refresh"][data-build-state="running"] .v74-svg{animation:v74spin 1s linear infinite}
     [data-v75-act="refresh"][data-build-state="ready"]{border-color:#22c55e!important;color:#22c55e!important;background:rgba(34,197,94,0.14)!important}
     [data-v75-act="refresh"][data-build-state="error"]{border-color:#ef4444!important;color:#ef4444!important;background:rgba(239,68,68,0.14)!important}
 
-    #v74-desktop-bar [data-v75-act="refresh"][data-build-state="ready"]::after,
     #v74-fab-btn[data-build-state="running"]::after,
     #v74-fab-btn[data-build-state="ready"]::after,
     #v74-fab-btn[data-build-state="error"]::after{
       content:"";position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:50%;
       border:2px solid var(--card);pointer-events:none;
     }
-    #v74-desktop-bar [data-v75-act="refresh"][data-build-state="ready"]::after,
     #v74-fab-btn[data-build-state="ready"]::after{background:#22c55e;box-shadow:0 0 8px rgba(34,197,94,0.7)}
     #v74-fab-btn[data-build-state="running"]::after{background:var(--accent);animation:v75pulse 1.2s ease-in-out infinite}
     #v74-fab-btn[data-build-state="error"]::after{background:#ef4444}
@@ -1904,7 +1935,7 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
 
           if('caches' in window){
             const imgUrls = liveArticles.map(a => a.image).filter(Boolean).slice(0, 120);
-            caches.open('news-hub-v78').then(async cache => {
+            caches.open('news-hub-v79').then(async cache => {
               for(const u of imgUrls){
                 try {
                   const match = await cache.match(u, {ignoreSearch: true});
@@ -2646,54 +2677,80 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
     }
 
     window.__nhBuildState = 'idle';
-    window.__nhSetBuildStatus = function(state, tip, pillTxt){
+    window.__nhRunUrl = 'https://github.com/schoerb/news-hub/actions';
+    window.__nhSetBuildStatus = function(state, tip, pillTxt, runUrl){
       window.__nhBuildState = state || 'idle';
+      if (runUrl) window.__nhRunUrl = runUrl;
+      const active = Boolean(state && state !== 'idle');
+      const url = window.__nhRunUrl || 'https://github.com/schoerb/news-hub/actions';
+
       const fab = document.getElementById('v74-fab-btn');
       if (fab) {
-        if (state && state !== 'idle') fab.setAttribute('data-build-state', state);
+        if (active) fab.setAttribute('data-build-state', state);
         else fab.removeAttribute('data-build-state');
-        fab.title = (state && state !== 'idle' && tip) ? tip : 'Aktionen & Ansicht';
+        fab.title = (active && tip) ? tip : 'Aktionen & Ansicht';
       }
+
+      document.querySelectorAll('.v79-refresh-wrap, .v79-mob-row').forEach(w => {
+        if (active) w.setAttribute('data-build-state', state);
+        else w.removeAttribute('data-build-state');
+      });
+
+      document.querySelectorAll('.v79-log-link, .v79-mob-log').forEach(a => {
+        a.href = url;
+        a.title = (tip ? tip + ' – ' : '') + 'GitHub Action öffnen';
+      });
+
       document.querySelectorAll('[data-v75-act="refresh"]').forEach(el => {
-        if (state && state !== 'idle') el.setAttribute('data-build-state', state);
+        if (active) el.setAttribute('data-build-state', state);
         else el.removeAttribute('data-build-state');
         el.title = tip || 'Aktualisieren';
+
+        const dTxt = el.querySelector('.v79-desk-txt');
+        if (dTxt) {
+          dTxt.textContent = active ? (pillTxt || '') : '';
+          dTxt.style.display = (active && pillTxt) ? '' : 'none';
+        }
         const pill = el.querySelector('.v75-mob-pill');
         if (pill) {
-          pill.textContent = pillTxt || '';
-          pill.style.display = pillTxt ? '' : 'none';
+          pill.textContent = active ? (pillTxt || '') : '';
+          pill.style.display = (active && pillTxt) ? '' : 'none';
         }
       });
     };
     window.__nhApplyReadyUpdate = async function(){
-      window.__nhSetBuildStatus('running', 'Lade neue Meldungen...', 'Lädt...');
+      window.__nhSetBuildStatus('running', 'Lade neue Meldungen...', 'Lädt...', window.__nhRunUrl);
       try {
         await reloadDataSilent(false);
-        window.__nhSetBuildStatus('idle', 'Aktualisieren', '');
+        window.__nhSetBuildStatus('idle', 'Aktualisieren', '', 'https://github.com/schoerb/news-hub/actions');
       } catch(e) {
-        window.__nhSetBuildStatus('error', 'Laden fehlgeschlagen – erneut versuchen', 'Fehler');
+        window.__nhSetBuildStatus('error', 'Laden fehlgeschlagen – erneut versuchen', 'Fehler', window.__nhRunUrl);
       }
     };
 
     async function dispatchWorkflow(tk){
-      if (window.__nhBuildState === 'running') return;
-      window.__nhSetBuildStatus('running', 'Starte Build...', 'Startet...');
+      if (window.__nhBuildState === 'running') {
+        window.open(window.__nhRunUrl || 'https://github.com/schoerb/news-hub/actions', '_blank', 'noopener');
+        return;
+      }
+      const baseUrl = 'https://github.com/schoerb/news-hub/actions';
+      window.__nhSetBuildStatus('running', 'Starte Build… (klicken für GitHub Actions)', 'Startet…', baseUrl);
       const startTime = new Date(Date.now() - 30000).toISOString();
       try {
         const r = await fetch('https://api.github.com/repos/schoerb/news-hub/actions/workflows/deploy.yml/dispatches', {
           method:'POST', headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer ' + tk}, body:JSON.stringify({ref:'main'})
         });
         if(r.status === 204){
-          window.__nhSetBuildStatus('running', 'GitHub Action läuft...', 'Läuft...');
+          window.__nhSetBuildStatus('running', 'GitHub Action läuft… (klicken für Log)', 'Läuft…', baseUrl);
           startWorkflowPolling(tk, startTime);
         } else {
-          window.__nhSetBuildStatus('error', `Build-Fehler (${r.status}) – klicken für neuen Versuch`, `Err ${r.status}`);
+          window.__nhSetBuildStatus('error', `Build-Fehler (${r.status}) – klicken für neuen Versuch`, `Err ${r.status}`, baseUrl);
           if (r.status === 401 || r.status === 403) {
             showToast(`⚠️ Token-Fehler (${r.status}). <a href="#" onclick="localStorage.removeItem('gh_token');triggerWorkflow();return false;">Token neu</a>`, 8000);
           }
         }
       } catch(e){
-        window.__nhSetBuildStatus('error', 'Netzwerkfehler: ' + e.message, 'Fehler');
+        window.__nhSetBuildStatus('error', 'Netzwerkfehler: ' + e.message, 'Fehler', baseUrl);
       }
     }
 
@@ -2703,7 +2760,7 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
       pollInterval = setInterval(async () => {
         if(++attempts > 50){
           clearInterval(pollInterval);
-          window.__nhSetBuildStatus('error', 'Build-Timeout – erneut versuchen', 'Timeout');
+          window.__nhSetBuildStatus('error', 'Build-Timeout – ↗ Actions prüfen', 'Timeout', window.__nhRunUrl);
           return;
         }
         try {
@@ -2712,16 +2769,18 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
           });
           if(!r.ok) return;
           const data = await r.json(), run = data.workflow_runs && data.workflow_runs[0];
+          const runUrl = (run && run.html_url) || window.__nhRunUrl || 'https://github.com/schoerb/news-hub/actions';
           if(run && new Date(run.created_at) >= new Date(startTime)){
             if(run.status === 'in_progress' || run.status === 'queued'){
               const sec = attempts * 5;
-              window.__nhSetBuildStatus('running', `Build läuft... (${sec}s)`, `${sec}s`);
+              const lbl = run.status === 'queued' ? `Wartet ${sec}s` : `${sec}s`;
+              window.__nhSetBuildStatus('running', `Build läuft (${sec}s) – klicken für Action-Log`, lbl, runUrl);
             } else if(run.status === 'completed'){
               clearInterval(pollInterval);
               if(run.conclusion === 'success'){
-                window.__nhSetBuildStatus('ready', 'Neue Meldungen bereit – klicken zum Laden', 'Neu');
+                window.__nhSetBuildStatus('ready', 'Neue Meldungen bereit – klicken zum Laden (↗ für Log)', 'Neu', runUrl);
               } else {
-                window.__nhSetBuildStatus('error', `Build fehlgeschlagen (${run.conclusion})`, 'Fehler');
+                window.__nhSetBuildStatus('error', `Build fehlgeschlagen (${run.conclusion}) – ↗ für Log`, 'Fehler', runUrl);
               }
             }
           }
@@ -3054,7 +3113,7 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
 
   /* === News-Hub v74 Unified JS Start === */
   (function(){
-    const CUR_V = 'v78';
+    const CUR_V = 'v79';
     const SVG_H = '<svg class="v74-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
     const SVG_T = '</svg>';
     const ICONS = {
@@ -3548,13 +3607,51 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
         const m = inferMeta(orig);
         const run = (fromMob) => {
           if (m.k === 'refresh' && window.__nhBuildState === 'ready') { if (fromMob) closeMenu(); window.__nhApplyReadyUpdate(); return; }
-          if (m.k === 'refresh' && window.__nhBuildState === 'running') { if (fromMob) closeMenu(); return; }
+          if (m.k === 'refresh' && window.__nhBuildState === 'running') {
+            if (fromMob) closeMenu();
+            window.open(window.__nhRunUrl || 'https://github.com/schoerb/news-hub/actions', '_blank', 'noopener');
+            return;
+          }
           if (fromMob) closeMenu(); orig.click(); setTimeout(syncProxies, 80);
         };
         const mobBtn = addMob(m.k, m.label, m.k === 'refresh' ? '' : null, null, () => run(true));
         const deskBtn = addDesk(m.k, m.label, null, () => run(false));
         mobBtn.dataset.v75Act = m.k; deskBtn.dataset.v75Act = m.k;
-        if (m.k === 'refresh') { const mp = mobBtn.querySelector('.v74-menu-pill'); if (mp) { mp.classList.add('v75-mob-pill'); mp.style.display = 'none'; } }
+        if (m.k === 'refresh') {
+          const mp = mobBtn.querySelector('.v74-menu-pill');
+          if (mp) { mp.classList.add('v75-mob-pill'); mp.style.display = 'none'; }
+
+          const dTxt = document.createElement('span');
+          dTxt.className = 'v79-desk-txt';
+          deskBtn.appendChild(dTxt);
+
+          const dWrap = document.createElement('span');
+          dWrap.className = 'v79-refresh-wrap';
+          deskBtn.parentNode.insertBefore(dWrap, deskBtn);
+          dWrap.appendChild(deskBtn);
+          const dLog = document.createElement('a');
+          dLog.className = 'v79-log-link';
+          dLog.href = window.__nhRunUrl || 'https://github.com/schoerb/news-hub/actions';
+          dLog.target = '_blank';
+          dLog.rel = 'noopener';
+          dLog.textContent = '↗';
+          dLog.title = 'GitHub Action öffnen';
+          dWrap.appendChild(dLog);
+
+          const mRow = document.createElement('div');
+          mRow.className = 'v79-mob-row';
+          mobBtn.parentNode.insertBefore(mRow, mobBtn);
+          mRow.appendChild(mobBtn);
+          const mLog = document.createElement('a');
+          mLog.className = 'v79-mob-log';
+          mLog.href = window.__nhRunUrl || 'https://github.com/schoerb/news-hub/actions';
+          mLog.target = '_blank';
+          mLog.rel = 'noopener';
+          mLog.textContent = '↗';
+          mLog.title = 'GitHub Action öffnen';
+          mLog.onclick = closeMenu;
+          mRow.appendChild(mLog);
+        }
         proxies.push({orig, mob: mobBtn, desk: deskBtn});
         orig.style.setProperty('display', 'none', 'important');
         if (orig.parentElement && orig.parentElement !== searchRow && orig.parentElement !== searchBox) hiddenParents.add(orig.parentElement);
@@ -3717,10 +3814,10 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
 </html>
 """
 
-SW_SCRIPT = """const CACHE_NAME = 'news-hub-v78';
+SW_SCRIPT = """const CACHE_NAME = 'news-hub-v79';
 const ASSETS = ['./manifest.json', 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap', 'https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS))); self.skipWaiting(); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => (k !== CACHE_NAME && k !== 'news-hub-imgs-v78')).map(k => caches.delete(k))))); self.clients.claim(); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => (k !== CACHE_NAME && k !== 'news-hub-imgs-v79')).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {
   const url = e.request.url;
   const cleanUrl = url.split('?')[0];
@@ -3738,7 +3835,7 @@ self.addEventListener('fetch', e => {
       return fetch(e.request).then(res => {
                                                                                         if (e.request.destination === 'image') {
           const cl = res.clone();
-          caches.open('news-hub-imgs-v78').then(async c => {
+          caches.open('news-hub-imgs-v79').then(async c => {
             await c.put(e.request, cl);
             const keys = await c.keys();
             if (keys.length > 150) {
