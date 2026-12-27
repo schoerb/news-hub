@@ -57,7 +57,6 @@ jobs:
       - name: Run Build Script
         id: run_build
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PAGE_PASSWORD: ${{ secrets.PAGE_PASSWORD }}
           FEEDS_OPML: ${{ secrets.FEEDS_OPML }}
           FEED_PRIORITIES: ${{ secrets.FEED_PRIORITIES }}
